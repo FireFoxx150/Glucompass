@@ -17,3 +17,17 @@ bun run test     # unit tests
 bun run lint     # type-check
 bun run build    # production build in dist/
 ```
+
+## Desktop app (Linux .deb)
+
+The desktop build wraps the site in Electron, which gives it Chromium's Bluetooth, Serial and USB support for meter sync without needing a browser.
+
+```bash
+bun run electron    # build the site and run it in Electron
+bun run dist:deb    # build release/glucompass_<version>_amd64.deb
+sudo apt install ./release/glucompass_0.1.0_amd64.deb
+```
+
+Notes:
+- Reading a USB or serial meter on Linux may need your user in the `dialout` group (`sudo usermod -aG dialout $USER`, then log out and in).
+- Bluetooth meters need BlueZ running and the Bluetooth adapter switched on.
