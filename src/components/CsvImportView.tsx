@@ -8,6 +8,11 @@ import {
   generateSampleMobileCsv,
   parseMobileCsvText,
 } from '../utils/csvImporter';
+import {
+  type InsulinKind,
+  isSingleValueExport,
+  parseSingleValueExport,
+} from '../utils/singleValueExport';
 import { formatUkDateTime } from '../utils/ukClinical';
 
 interface CsvImportViewProps {
@@ -23,6 +28,8 @@ export const CsvImportView: React.FC<CsvImportViewProps> = ({ onImportEntries })
   const [doc, setDoc] = useState<ParsedCsvDocument | null>(null);
   const [mapping, setMapping] = useState<CsvColumnMapping | null>(null);
   const [sourceUnit, setSourceUnit] = useState<'mmol/L' | 'mg/dL'>('mmol/L');
+  const [singleText, setSingleText] = useState<string | null>(null);
+  const [insulinKind, setInsulinKind] = useState<InsulinKind>('bolus');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [importSuccess, setImportSuccess] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement | null>(null);
@@ -32,6 +39,14 @@ export const CsvImportView: React.FC<CsvImportViewProps> = ({ onImportEntries })
     setImportSuccess(null);
     setRawText(text);
     if (labelHint) setSourceLabel(labelHint);
+
+    const single = isSingleValueExport(text);
+    setSingleText(single ? text : null);
+    if (single) {
+      setDoc(null);
+      setMapping(null);
+      return;
+    }
 
     try {
       const parsed = parseMobileCsvText(text);
@@ -62,10 +77,16 @@ export const CsvImportView: React.FC<CsvImportViewProps> = ({ onImportEntries })
     URL.revokeObjectURL(url);
   };
 
+  const singleResult = useMemo(
+    () => (singleText ? parseSingleValueExport(singleText, insulinKind, sourceLabel) : null),
+    [singleText, insulinKind, sourceLabel]
+  );
+
   const previewResult = useMemo(() => {
+    if (singleResult) return singleResult;
     if (!doc || !mapping) return null;
     return convertCsvRowsToEntries(doc, mapping, sourceUnit, sourceLabel);
-  }, [doc, mapping, sourceUnit, sourceLabel]);
+  }, [singleResult, doc, mapping, sourceUnit, sourceLabel]);
 
   const handleCommitImport = () => {
     if (!previewResult || previewResult.entries.length === 0) return;
@@ -78,7 +99,9 @@ export const CsvImportView: React.FC<CsvImportViewProps> = ({ onImportEntries })
             ? 'Smart Pen'
             : 'Mobile CSV',
       recordsImported: previewResult.entries.length,
-      notes: `${doc?.detectedPreset.toUpperCase() || 'CSV'} · ${sourceUnit}`,
+      notes: singleResult
+        ? `Single-value export · ${singleResult.insulinCount} insulin, ${singleResult.glucoseCount} glucose`
+        : `${doc?.detectedPreset.toUpperCase() || 'CSV'} · ${sourceUnit}`,
     });
     setImportSuccess(
       `Imported ${previewResult.entries.length} records from "${sourceLabel}" (${added} new entries added to your logbook; ${previewResult.entries.length - added} duplicates skipped).`
@@ -203,13 +226,48 @@ export const CsvImportView: React.FC<CsvImportViewProps> = ({ onImportEntries })
               2. Column Mapping &amp; Unit Check
             </h2>
             <p className="text-xs text-slate-500">
-              {doc
+              {singleResult
+                ? 'Format recognised: no column mapping needed.'
+                : doc
                 ? `Detected ${doc.rows.length} rows · Format: ${doc.detectedPreset} · Auto-classifies Rapid vs Basal, CGM, Pump Basal Rates, Ketones & Vitals`
                 : 'Load a CSV file on the left to inspect and verify columns.'}
             </p>
           </div>
 
-          {doc && mapping ? (
+          {singleResult ? (
+            <div className="space-y-3 text-xs text-slate-700">
+              <p>
+                Single-value export detected (Serial; Timestamp; Time; Value). Found{' '}
+                <strong>{singleResult.insulinCount} insulin doses</strong> (values under 50, read as units) and{' '}
+                <strong>{singleResult.glucoseCount} glucose readings</strong> (read as mg/dL).
+              </p>
+              <div>
+                <label className="block text-[11px] font-medium text-slate-600">
+                  Insulin type for these doses
+                </label>
+                <select
+                  value={insulinKind}
+                  onChange={(e) => setInsulinKind(e.target.value as InsulinKind)}
+                  className="mt-1 rounded border border-slate-200 bg-white px-2 py-1.5 text-xs text-slate-800"
+                >
+                  <option value="bolus">Rapid-acting (bolus)</option>
+                  <option value="basal">Long-acting (basal)</option>
+                </select>
+                <p className="mt-1 text-[11px] text-slate-500">
+                  Rapid-acting doses count towards insulin on board; long-acting ones do not.
+                </p>
+              </div>
+              <div>
+                <label className="block text-[11px] font-medium text-slate-600">Source label</label>
+                <input
+                  type="text"
+                  value={sourceLabel}
+                  onChange={(e) => setSourceLabel(e.target.value)}
+                  className="mt-1 w-full rounded border border-slate-200 px-2.5 py-1.5 text-xs text-slate-900"
+                />
+              </div>
+            </div>
+          ) : doc && mapping ? (
             <>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 border-b border-slate-100 pb-4">
                 <div>

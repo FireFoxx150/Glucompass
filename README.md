@@ -25,9 +25,10 @@ The desktop build wraps the site in Electron, which gives it Chromium's Bluetoot
 ```bash
 bun run electron    # build the site and run it in Electron
 bun run dist:deb    # build release/glucompass_<version>_amd64.deb
-sudo apt install ./release/glucompass_0.1.2_amd64.deb
+sudo apt install ./release/glucompass_0.1.4_amd64.deb
 ```
 
 Notes:
 - Reading a USB or serial meter on Linux may need your user in the `dialout` group (`sudo usermod -aG dialout $USER`, then log out and in).
+- Supported USB meters: GlucoRx Nexus / Nexus Mini / Ultra / Go / HCT (tested on an HCT) and Abbott FreeStyle Precision Neo / Optium Neo (experimental, simulated tests only). The `.deb` installs a udev rule so your user can open them; replug the meter after installing.
 - Bluetooth meters need BlueZ running and the Bluetooth adapter switched on.

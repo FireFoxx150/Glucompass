@@ -95,6 +95,15 @@ export const KNOWN_UK_METERS: KnownMeterDefinition[] = [
     notes: 'NHS Formulary meter · USB HID cable (use Connect GlucoRx) / FTDI Serial / BLE 0x1808',
   },
   {
+    id: 'freestyle-precision-neo',
+    manufacturer: 'Abbott',
+    model: 'FreeStyle Precision Neo / Optium Neo',
+    category: 'BGM',
+    transports: ['USB'],
+    usbVendorId: 0x1a61,
+    notes: 'USB HID cable (use Connect FreeStyle) · glucose + blood ketones · EXPERIMENTAL: not yet tested on a real meter',
+  },
+  {
     id: 'tandem-omnipod-pump',
     manufacturer: 'Tandem / Insulet / Ypsomed',
     model: 't:slim X2 / Omnipod 5 / YpsoPump',

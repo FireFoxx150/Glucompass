@@ -1,0 +1,7 @@
+# Glucompass: let the logged-in user open USB-HID glucose meters.
+
+# GlucoRx Nexus, Nexus Mini, Ultra, Go and HCT (Silicon Labs CP2110 USB-to-UART bridge).
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="10c4", ATTRS{idProduct}=="ea80", TAG+="uaccess"
+
+# Abbott FreeStyle Precision Neo / Optium Neo (experimental).
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="1a61", ATTRS{idProduct}=="3850", TAG+="uaccess"

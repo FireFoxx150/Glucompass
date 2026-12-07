@@ -16,6 +16,7 @@ import {
 } from '../utils/meterProtocols';
 import { formatUkDateTime } from '../utils/ukClinical';
 import { syncGlucoRxMeter } from '../utils/glucorxHid';
+import { syncFreeStyleMeter } from '../utils/freestyleHid';
 
 interface DeviceSyncViewProps {
   profile: PatientProfile;
@@ -159,6 +160,32 @@ export const DeviceSyncView: React.FC<DeviceSyncViewProps> = ({
       });
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'GlucoRx USB connection failed.';
+      appendLog(`Error: ${msg}`);
+      setStatusMessage({ tone: 'error', text: msg });
+    } finally {
+      setIsBusy(false);
+    }
+  };
+
+  const handleFreeStyleSync = async () => {
+    setIsBusy(true);
+    setStatusMessage(null);
+    try {
+      appendLog('Experimental driver: check imported readings against the meter display.');
+      const { deviceName, entries, recordCount, skippedRecords } = await syncFreeStyleMeter(appendLog);
+      const added = onImportEntries(entries, {
+        deviceName,
+        transport: 'WebHID',
+        recordsImported: entries.length,
+        notes: 'USB HID cable (experimental driver)',
+      });
+      const skipped = skippedRecords > 0 ? `, ${skippedRecords} unreadable skipped` : '';
+      setStatusMessage({
+        tone: 'success',
+        text: `Read ${recordCount} record(s) from ${deviceName}: ${entries.length} readings (${added} new${skipped}). This driver is experimental: please check a few values against the meter.`,
+      });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'FreeStyle USB connection failed.';
       appendLog(`Error: ${msg}`);
       setStatusMessage({ tone: 'error', text: msg });
     } finally {
@@ -379,6 +406,15 @@ export const DeviceSyncView: React.FC<DeviceSyncViewProps> = ({
             >
               <Usb className="h-3.5 w-3.5" />
               Connect GlucoRx (USB HID)
+            </button>
+            <button
+              type="button"
+              disabled={isBusy}
+              onClick={handleFreeStyleSync}
+              className="inline-flex items-center gap-1.5 rounded-md bg-sky-700 px-3.5 py-2 text-xs font-medium text-white hover:bg-sky-800 disabled:opacity-50 transition-colors whitespace-nowrap shrink-0"
+            >
+              <Usb className="h-3.5 w-3.5" />
+              Connect FreeStyle Neo (USB HID, experimental)
             </button>
             <button
               type="button"

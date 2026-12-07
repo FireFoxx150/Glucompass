@@ -2,7 +2,7 @@
   "name": "glucompass",
   "productName": "Glucompass",
   "private": true,
-  "version": "0.1.2",
+  "version": "0.1.4",
   "type": "module",
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
@@ -79,7 +79,7 @@
       "packageCategory": "science",
       "priority": "optional",
       "fpm": [
-        "build/udev/70-glucompass-glucorx.rules=/lib/udev/rules.d/70-glucompass-glucorx.rules"
+        "build/udev/70-glucompass-meters.rules=/lib/udev/rules.d/70-glucompass-meters.rules"
       ]
     }
   },
