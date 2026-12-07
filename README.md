@@ -6,6 +6,19 @@ All data stays in your browser's storage. Nothing is sent to a server. Encrypted
 
 > **Not a medical device.** The bolus calculator and insulin-on-board figures are a guide only. Check every dose against your clinician's advice before injecting.
 
+## Screenshots
+
+All screenshots use made-up demo data.
+
+![Overview in light mode](docs/images/overview-light.png)
+
+| | |
+| --- | --- |
+| ![Overview in dark mode](docs/images/overview-dark.png) | ![Logbook](docs/images/logbook.png) |
+| ![Device sync](docs/images/device-sync.png) | ![CSV import](docs/images/csv-import.png) |
+
+![GP report](docs/images/gp-report.png)
+
 ## Run locally
 
 Prerequisites: [Bun](https://bun.sh) (or Node.js 22+).
