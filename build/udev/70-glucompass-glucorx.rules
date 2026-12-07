@@ -1,0 +1,3 @@
+# Glucompass: let the logged-in user open the GlucoRx meter's USB-to-UART bridge
+# (Silicon Labs CP2110, used by the Nexus, Nexus Mini, Ultra, Go and HCT meters).
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="10c4", ATTRS{idProduct}=="ea80", TAG+="uaccess"

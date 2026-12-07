@@ -5,6 +5,7 @@ export interface HardwareCapabilities {
   webBluetooth: boolean;
   webUsb: boolean;
   webSerial: boolean;
+  webHid: boolean;
   isSecureContext: boolean;
 }
 
@@ -14,6 +15,7 @@ export function getHardwareCapabilities(): HardwareCapabilities {
     webBluetooth: Boolean(nav.bluetooth),
     webUsb: Boolean(nav.usb),
     webSerial: Boolean(nav.serial),
+    webHid: Boolean(nav.hid),
     isSecureContext: typeof window !== 'undefined' ? window.isSecureContext : false,
   };
 }
@@ -90,7 +92,7 @@ export const KNOWN_UK_METERS: KnownMeterDefinition[] = [
     category: 'BGM',
     transports: ['Bluetooth LE', 'Serial'],
     usbVendorId: 0x0403,
-    notes: 'NHS Formulary meter · FTDI Serial / BLE 0x1808',
+    notes: 'NHS Formulary meter · USB HID cable (use Connect GlucoRx) / FTDI Serial / BLE 0x1808',
   },
   {
     id: 'tandem-omnipod-pump',

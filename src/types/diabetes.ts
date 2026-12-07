@@ -113,6 +113,7 @@ export interface SyncedDeviceRecord {
   transport:
     | 'Bluetooth LE'
     | 'WebUSB'
+    | 'WebHID'
     | 'Web Serial'
     | 'USB File'
     | 'Mobile CSV'

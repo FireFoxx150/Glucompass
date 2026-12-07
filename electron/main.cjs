@@ -8,7 +8,7 @@ const SCHEME = 'app';
 const HOST = 'glucompass';
 const ORIGIN = `${SCHEME}://${HOST}`;
 const DIST_DIR = path.join(__dirname, '..', 'dist');
-const DEVICE_PERMISSIONS = new Set(['bluetooth', 'serial', 'usb']);
+const DEVICE_PERMISSIONS = new Set(['bluetooth', 'serial', 'usb', 'hid']);
 
 // Web Bluetooth is off by default on Linux builds of Chromium.
 app.commandLine.appendSwitch('enable-features', 'WebBluetooth');
@@ -114,6 +114,33 @@ function setUpDevicePickers(win) {
       ports.map((p) => p.displayName || p.portName)
     );
     callback(i < 0 ? '' : ports[i].portId);
+  });
+
+  ses.on('select-hid-device', async (event, details, callback) => {
+    event.preventDefault();
+    const list = details.deviceList;
+    if (list.length === 0) {
+      callback('');
+      dialog.showMessageBox(win, {
+        type: 'info',
+        message: 'No matching USB meter found',
+        detail:
+          'Plug the meter in and make sure it shows "USB" or "PC". On Linux the udev rule from the Glucompass package must be installed so your user can open the device; unplug and replug the meter after installing.',
+      });
+      return;
+    }
+    // The page already filters to the meter's USB IDs, so one match needs no question.
+    if (list.length === 1) {
+      callback(list[0].deviceId);
+      return;
+    }
+    const i = await chooseFromList(
+      win,
+      'Select USB meter',
+      'Choose the meter to read:',
+      list.map((d) => d.name || `${d.vendorId.toString(16)}:${d.productId.toString(16)}`)
+    );
+    callback(i < 0 ? '' : list[i].deviceId);
   });
 
   ses.on('select-usb-device', async (event, details, callback) => {
