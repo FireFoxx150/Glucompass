@@ -1,0 +1,19 @@
+# Glucompass — Clinical Glucose & Insulin Monitor
+
+A local-first blood glucose and insulin diary for UK patients and clinicians: meter sync (Bluetooth, USB, serial), CSV import from mobile apps, NICE-aligned metrics (time in range, GMI, variability), and GP report export.
+
+All data stays in your browser's storage. Nothing is sent to a server. Encrypted backups (AES-256-GCM) can be exported and restored from the app.
+
+> **Not a medical device.** The bolus calculator and insulin-on-board figures are a guide only. Check every dose against your clinician's advice before injecting.
+
+## Run locally
+
+Prerequisites: [Bun](https://bun.sh) (or Node.js 22+).
+
+```bash
+bun install
+bun run dev      # http://localhost:3000
+bun run test     # unit tests
+bun run lint     # type-check
+bun run build    # production build in dist/
+```
