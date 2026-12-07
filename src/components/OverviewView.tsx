@@ -1,14 +1,10 @@
 import React, { useState } from 'react';
 import {
   Accessibility,
-  Bluetooth,
   Download,
-  FileSpreadsheet,
-  FileText,
   Moon,
   ShieldCheck,
   Sun,
-  Usb,
   Users,
 } from 'lucide-react';
 import type {
@@ -138,25 +134,6 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
 
           <button
             type="button"
-            onClick={() => onNavigate('devices')}
-            className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0"
-          >
-            <Usb className="h-3.5 w-3.5 text-sky-700" />
-            <Bluetooth className="h-3.5 w-3.5 text-sky-700" />
-            Sync Devices
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onNavigate('csv_import')}
-            className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0"
-          >
-            <FileSpreadsheet className="h-3.5 w-3.5 text-teal-700" />
-            Import CSV
-          </button>
-
-          <button
-            type="button"
             onClick={handleExportCsv}
             disabled={entries.length === 0}
             title="Download your health entries as a CSV file"
@@ -178,27 +155,18 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             ) : (
               <Moon className="h-3.5 w-3.5 text-slate-600" />
             )}
-            {resolvedTheme === 'dark' ? 'Light' : 'Dark'}
           </button>
 
           <button
             type="button"
             onClick={onOpenA11yModal}
             aria-label="Open display and accessibility options"
+            title="Display and accessibility options"
             className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0"
           >
             <Accessibility className="h-3.5 w-3.5 text-sky-700" />
-            Accessibility
           </button>
 
-          <button
-            type="button"
-            onClick={() => onNavigate('gp_report')}
-            className="inline-flex items-center gap-1.5 rounded-md bg-sky-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-sky-800 transition-colors whitespace-nowrap shrink-0"
-          >
-            <FileText className="h-3.5 w-3.5" />
-            UK GP Report
-          </button>
         </div>
       </div>
 
@@ -206,6 +174,64 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         <div className="rounded-md border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs text-emerald-900">
           {exportNotice}
         </div>
+      )}
+
+      {entries.length === 0 && (
+        <section
+          aria-labelledby="getting-started-heading"
+          className="rounded-lg border border-sky-200 bg-sky-50/60 p-5"
+        >
+          <h2 id="getting-started-heading" className="text-base font-semibold text-slate-900">
+            Getting started
+          </h2>
+          <p className="mt-1 text-xs text-slate-600">
+            Your logbook is empty. Everything stays on this computer. Three steps to get going:
+          </p>
+          <ol className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3">
+            <li className="rounded-md border border-slate-200 bg-white p-4">
+              <p className="text-xs font-semibold text-slate-900">1. Set your insulin ratios</p>
+              <p className="mt-1 text-xs text-slate-600">
+                The dose calculator will not suggest a dose until your carb ratio (ICR) and correction factor (ISF) are
+                set. Ask your diabetes team if you are unsure.
+              </p>
+              <button
+                type="button"
+                onClick={() => onNavigate('devices')}
+                className="mt-3 rounded-md border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+              >
+                Open therapy ratios
+              </button>
+            </li>
+            <li className="rounded-md border border-slate-200 bg-white p-4">
+              <p className="text-xs font-semibold text-slate-900">2. Bring in your readings</p>
+              <p className="mt-1 text-xs text-slate-600">
+                Read a USB meter directly, or import a CSV export from your phone app.
+              </p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => onNavigate('devices')}
+                  className="rounded-md bg-sky-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-sky-800"
+                >
+                  Connect a meter
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('csv_import')}
+                  className="rounded-md border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                >
+                  Import CSV
+                </button>
+              </div>
+            </li>
+            <li className="rounded-md border border-slate-200 bg-white p-4">
+              <p className="text-xs font-semibold text-slate-900">3. Or log a reading by hand</p>
+              <p className="mt-1 text-xs text-slate-600">
+                Use <strong>Add Entry</strong> at the top right for a glucose reading, insulin dose, carbs or ketones.
+              </p>
+            </li>
+          </ol>
+        </section>
       )}
 
       {/* Last 24-Hour Daily Summary */}
