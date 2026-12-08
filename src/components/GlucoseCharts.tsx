@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import type { AgpHourBucket, ClinicalMetrics } from '../utils/ukClinical';
 import type { DiabetesEntry, PatientProfile } from '../types/diabetes';
-import { formatUkDateTime, getMealContextLabel } from '../utils/ukClinical';
+import { formatDateTime, getMealContextLabel } from '../utils/ukClinical';
 
 interface AgpChartProps {
   buckets: AgpHourBucket[];
@@ -493,7 +493,7 @@ export const LongitudinalTrendChart: React.FC<LongitudinalChartProps> = ({
       <div className="mt-2 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-2.5 text-xs text-slate-600">
         {hoveredEntry ? (
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono tabular-nums text-slate-800">
-            <span className="font-semibold">{formatUkDateTime(hoveredEntry.timestamp)}</span>
+            <span className="font-semibold">{formatDateTime(hoveredEntry.timestamp)}</span>
             <span>
               BG:{' '}
               {typeof hoveredEntry.glucoseMmol === 'number'

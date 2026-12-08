@@ -1,5 +1,5 @@
 import type { DiabetesEntry, MealContext } from '../types/diabetes';
-import { mgDlToMmol } from './ukClinical';
+import { dateFieldOrder, mgDlToMmol } from './ukClinical';
 
 export type CsvPresetId =
   | 'auto'
@@ -294,7 +294,7 @@ export function parseFlexibleTimestamp(
   timestampStr: string | undefined,
   dateStr: string | undefined,
   timeStr: string | undefined,
-  preferUkDayFirst = true
+  preferDayFirst = dateFieldOrder() !== 'mdy'
 ): Date | null {
   const combined =
     timestampStr?.trim() || [dateStr?.trim(), timeStr?.trim()].filter(Boolean).join(' ');
@@ -324,8 +324,8 @@ export function parseFlexibleTimestamp(
     let year = Number(slashMatch[3]);
     if (year < 100) year += 2000;
 
-    let day = preferUkDayFirst ? p1 : p2;
-    let month = preferUkDayFirst ? p2 : p1;
+    let day = preferDayFirst ? p1 : p2;
+    let month = preferDayFirst ? p2 : p1;
     if (p1 > 12) {
       day = p1;
       month = p2;

@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { Clock } from 'lucide-react';
 import type { DiabetesEntry, PatientProfile } from '../types/diabetes';
-import { calculateDailySummary, formatUkDateTime } from '../utils/ukClinical';
+import { calculateDailySummary, formatDateTime } from '../utils/ukClinical';
 
 interface DailySummaryCardProps {
   entries: DiabetesEntry[];
@@ -34,7 +34,7 @@ export const DailySummaryCard: React.FC<DailySummaryCardProps> = ({
         </div>
 
         <div className="font-mono text-xs text-slate-500 tabular-nums">
-          {formatUkDateTime(summary.windowStartIso)} – {formatUkDateTime(summary.windowEndIso)} ·{' '}
+          {formatDateTime(summary.windowStartIso)} – {formatDateTime(summary.windowEndIso)} ·{' '}
           {summary.totalEntries} {summary.totalEntries === 1 ? 'entry' : 'entries'}
         </div>
       </div>

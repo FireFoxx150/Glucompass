@@ -14,7 +14,7 @@ import {
   syncBluetoothGlucoseMeter,
   syncWebSerialMeter,
 } from '../utils/meterProtocols';
-import { formatUkDateTime } from '../utils/ukClinical';
+import { formatDateTime } from '../utils/ukClinical';
 import { syncGlucoRxMeter } from '../utils/glucorxHid';
 import { syncFreeStyleMeter } from '../utils/freestyleHid';
 
@@ -49,7 +49,7 @@ export const DeviceSyncView: React.FC<DeviceSyncViewProps> = ({
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const appendLog = (msg: string) => {
-    const stamp = new Date().toLocaleTimeString('en-GB', { hour12: false });
+    const stamp = new Date().toLocaleTimeString();
     setLogs((prev) => [...prev.slice(-25), `[${stamp}] ${msg}`]);
   };
 
@@ -552,7 +552,7 @@ export const DeviceSyncView: React.FC<DeviceSyncViewProps> = ({
                         {rec.recordsImported}
                       </td>
                       <td className="py-2 pl-2 text-right font-mono tabular-nums text-slate-500">
-                        {formatUkDateTime(rec.syncedAt)}
+                        {formatDateTime(rec.syncedAt)}
                       </td>
                     </tr>
                   ))}

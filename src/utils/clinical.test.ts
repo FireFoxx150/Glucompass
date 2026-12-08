@@ -5,6 +5,7 @@ import {
   getGlucoseClassification,
   mgDlToMmol,
   mmolToMgDl,
+  setDisplayLocale,
   validateNhsNumber,
 } from './ukClinical';
 import { parseFlexibleTimestamp } from './csvImporter';
@@ -134,9 +135,15 @@ describe('parseFlexibleTimestamp', () => {
     ]);
   });
 
-  it('reads UK day-first dates by default', () => {
-    const d = parseFlexibleTimestamp('03/04/2026 07:30', undefined, undefined);
-    expect([d!.getMonth(), d!.getDate()]).toEqual([3, 3]); // 3 April
+  it('reads ambiguous dates in the system order', () => {
+    setDisplayLocale('en-GB');
+    const uk = parseFlexibleTimestamp('03/04/2026 07:30', undefined, undefined);
+    expect([uk!.getMonth(), uk!.getDate()]).toEqual([3, 3]); // 3 April
+
+    setDisplayLocale('en-US');
+    const us = parseFlexibleTimestamp('03/04/2026 07:30', undefined, undefined);
+    expect([us!.getMonth(), us!.getDate()]).toEqual([2, 4]); // 4 March
+    setDisplayLocale();
   });
 
   it('disambiguates when one part is clearly a day', () => {

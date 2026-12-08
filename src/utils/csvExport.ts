@@ -1,7 +1,7 @@
 import type { DiabetesEntry, PatientProfile } from '../types/diabetes';
 import {
-  formatUkDate,
-  formatUkTime,
+  formatDate,
+  formatTime,
   getGlucoseClassification,
   getMealContextLabel,
 } from './ukClinical';
@@ -46,7 +46,7 @@ export function exportEntriesToCsv(
         );
 
   const headers = [
-    'Date (UK)',
+    'Date',
     'Time',
     'ISO Timestamp',
     'Blood Glucose (mmol/L)',
@@ -71,8 +71,8 @@ export function exportEntriesToCsv(
   ];
 
   const rows = scoped.map((e) => [
-    formatUkDate(e.timestamp),
-    formatUkTime(e.timestamp),
+    formatDate(e.timestamp),
+    formatTime(e.timestamp),
     e.timestamp,
     typeof e.glucoseMmol === 'number' ? e.glucoseMmol.toFixed(1) : '',
     typeof e.glucoseMmol === 'number'

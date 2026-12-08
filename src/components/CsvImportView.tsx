@@ -13,7 +13,7 @@ import {
   isSingleValueExport,
   parseSingleValueExport,
 } from '../utils/singleValueExport';
-import { formatUkDateTime } from '../utils/ukClinical';
+import { formatDateTime } from '../utils/ukClinical';
 
 interface CsvImportViewProps {
   onImportEntries: (
@@ -183,7 +183,7 @@ export const CsvImportView: React.FC<CsvImportViewProps> = ({ onImportEntries })
               Drop your mobile CSV export here, or browse from device
             </p>
             <p className="mt-1 text-[11px] text-slate-500">
-              Supports comma, semicolon, or tab-separated files · DD/MM/YYYY &amp; ISO dates
+              Supports comma, semicolon, or tab-separated files · ISO dates and your system's date order
             </p>
             <input
               ref={fileRef}
@@ -382,7 +382,7 @@ export const CsvImportView: React.FC<CsvImportViewProps> = ({ onImportEntries })
                 {previewResult.entries.slice(0, 10).map((entry) => (
                   <tr key={entry.id}>
                     <td className="py-2 pl-3 pr-3 text-slate-800">
-                      {formatUkDateTime(entry.timestamp)}
+                      {formatDateTime(entry.timestamp)}
                     </td>
                     <td className="py-2 px-3 text-right font-semibold text-slate-900">
                       {typeof entry.glucoseMmol === 'number'

@@ -2,11 +2,26 @@ import type { DiabetesEntry, PatientProfile } from '../types/diabetes';
 import {
   buildSevenDayGrid,
   calculateClinicalMetrics,
-  formatUkDate,
-  formatUkTime,
+  formatDate,
   getGlucoseClassification,
   getMealContextLabel,
+  usesTwelveHourClock,
 } from './ukClinical';
+
+/**
+ * A date as a real spreadsheet date. ExcelJS reads a Date as UTC, so the local calendar day is
+ * rebuilt as UTC to keep the same day showing in Excel and LibreOffice.
+ */
+function dateCell(iso: string): Date | string {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? '' : new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+}
+
+/** A time of day as a fraction of a day, which spreadsheets show as a time with the hh:mm format. */
+function timeCell(iso: string): number | string {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? '' : (d.getHours() * 60 + d.getMinutes()) / 1440;
+}
 
 export async function exportPersonalExcelWorkbook(
   entries: DiabetesEntry[],
@@ -30,15 +45,15 @@ export async function exportPersonalExcelWorkbook(
   // Sheet 1: Summary
   const summaryRows = [
     ['Glucompass — Personal Glucose & Insulin Workbook'],
-    ['Generated (UK Date)', formatUkDate(new Date().toISOString())],
+    ['Generated', formatDate(new Date().toISOString())],
     ['Patient Name', profile.fullName],
     ['NHS Number', profile.nhsNumber],
-    ['Date of Birth', formatUkDate(profile.dateOfBirth)],
+    ['Date of Birth', formatDate(profile.dateOfBirth)],
     ['Diabetes Type / Regimen', `${profile.diabetesType} · ${profile.regimen}`],
     ['Rapid / Basal Insulin', `${profile.rapidInsulin} / ${profile.basalInsulin}`],
     [
       'Export Period',
-      `${startDate ? formatUkDate(startDate) : formatUkDate(metrics.startDateIso)} – ${endDate ? formatUkDate(endDate) : formatUkDate(metrics.endDateIso)}`,
+      `${startDate ? formatDate(startDate) : formatDate(metrics.startDateIso)} – ${endDate ? formatDate(endDate) : formatDate(metrics.endDateIso)}`,
     ],
     [],
     ['Metric', 'Value', 'UK Reference'],
@@ -75,7 +90,7 @@ export async function exportPersonalExcelWorkbook(
   // Sheet 2: Chronological Diary Logbook
   const logbookRows = [
     [
-      'Date (UK)',
+      'Date',
       'Time',
       'Blood Glucose (mmol/L)',
       'Status',
@@ -96,8 +111,8 @@ export async function exportPersonalExcelWorkbook(
       'Notes',
     ],
     ...filtered.map((e) => [
-      formatUkDate(e.timestamp),
-      formatUkTime(e.timestamp),
+      dateCell(e.timestamp),
+      timeCell(e.timestamp),
       typeof e.glucoseMmol === 'number' ? e.glucoseMmol : '',
       typeof e.glucoseMmol === 'number'
         ? getGlucoseClassification(e.glucoseMmol, profile).shortLabel
@@ -124,7 +139,7 @@ export async function exportPersonalExcelWorkbook(
   const gridRows = [
     [
       'Day',
-      'UK Date',
+      'Date',
       'Night BG',
       'Breakfast BG',
       'Breakfast Bolus',
@@ -169,7 +184,7 @@ export async function exportPersonalExcelWorkbook(
   );
   const vitalsRows = [
     [
-      'Date (UK)',
+      'Date',
       'Time',
       'Blood Ketones (mmol/L)',
       'BP Systolic',
@@ -181,8 +196,8 @@ export async function exportPersonalExcelWorkbook(
       'Notes',
     ],
     ...vitalEntries.map((e) => [
-      formatUkDate(e.timestamp),
-      formatUkTime(e.timestamp),
+      dateCell(e.timestamp),
+      timeCell(e.timestamp),
       e.ketonesMmol ?? '',
       e.bpSystolic ?? '',
       e.bpDiastolic ?? '',
@@ -203,7 +218,17 @@ export async function exportPersonalExcelWorkbook(
     ['7-Day Grid', gridRows],
     ['Vitals & Ketones', vitalsRows],
   ];
-  for (const [name, rows] of sheets) wb.addWorksheet(name).addRows(rows);
+  for (const [name, rows] of sheets) {
+    const ws = wb.addWorksheet(name);
+    ws.addRows(rows);
+    if (name === 'Logbook' || name === 'Vitals & Ketones') {
+      // 'mm-dd-yy' is the spreadsheet's built-in short date, shown in the reader's own regional format.
+      ws.getColumn(1).numFmt = 'mm-dd-yy';
+      ws.getColumn(1).width = 12;
+      ws.getColumn(2).numFmt = usesTwelveHourClock() ? 'h:mm AM/PM' : 'hh:mm';
+      ws.getColumn(2).width = 8;
+    }
+  }
 
   const buffer = await wb.xlsx.writeBuffer();
   const blob = new Blob([buffer], {

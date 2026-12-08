@@ -13,7 +13,7 @@ import {
   BOLUS_DISCLAIMER,
   calculateBolusSuggestion,
 } from '../utils/personalTools';
-import { formatUkTime } from '../utils/ukClinical';
+import { formatTime } from '../utils/ukClinical';
 
 interface PersonalToolsPanelProps {
   entries: DiabetesEntry[];
@@ -410,7 +410,7 @@ export const PersonalToolsPanel: React.FC<PersonalToolsPanelProps> = ({
                   {iobSummary.contributions.slice(0, 3).map((c) => (
                     <li key={c.id} className="flex justify-between">
                       <span>
-                        {formatUkTime(c.timestamp)} ({c.minutesAgo}m ago · {c.originalUnits}U)
+                        {formatTime(c.timestamp)} ({c.minutesAgo}m ago · {c.originalUnits}U)
                       </span>
                       <span>{c.remainingUnits.toFixed(1)}U left</span>
                     </li>
@@ -592,7 +592,7 @@ export const PersonalToolsPanel: React.FC<PersonalToolsPanelProps> = ({
               <table className="w-full border-collapse text-left text-xs">
                 <thead>
                   <tr className="border-b border-slate-200 bg-slate-50 text-slate-500">
-                    <th className="py-2 pl-3 pr-2 font-medium">UK Date</th>
+                    <th className="py-2 pl-3 pr-2 font-medium">Date</th>
                     <th className="py-2 px-2 font-medium text-right">Fasting BG</th>
                     <th className="py-2 px-2 font-medium text-right">Basal Logged</th>
                     <th className="py-2 pl-2 pr-3 font-medium text-right">Nocturnal Hypos</th>
@@ -712,7 +712,7 @@ export const PersonalToolsPanel: React.FC<PersonalToolsPanelProps> = ({
                     className="flex items-center justify-between rounded border border-slate-200 bg-slate-50 px-3 py-1.5"
                   >
                     <span className="font-medium text-slate-800">
-                      {r.label} · Due {formatUkTime(r.dueAt)}
+                      {r.label} · Due {formatTime(r.dueAt)}
                     </span>
                     <button
                       type="button"

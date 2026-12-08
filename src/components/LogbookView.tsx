@@ -2,8 +2,8 @@ import React, { useMemo, useState } from 'react';
 import { Download, FileSpreadsheet, Plus, Search, Trash2 } from 'lucide-react';
 import type { DiabetesEntry, EntrySource, PatientProfile } from '../types/diabetes';
 import {
-  formatUkDate,
-  formatUkTime,
+  formatDate,
+  formatTime,
   getGlucoseClassification,
   getMealContextLabel,
 } from '../utils/ukClinical';
@@ -74,7 +74,7 @@ export const LogbookView: React.FC<LogbookViewProps> = ({
 
         if (q) {
           const hay = [
-            formatUkDate(e.timestamp),
+            formatDate(e.timestamp),
             e.deviceName || '',
             e.notes || '',
             e.bolusName || '',
@@ -135,7 +135,7 @@ export const LogbookView: React.FC<LogbookViewProps> = ({
             Structured Clinical Logbook
           </h1>
           <p className="text-xs text-slate-500 font-mono tabular-nums">
-            Showing {filtered.length} of {entries.length} total records · UK DD/MM/YYYY · mmol/L
+            Showing {filtered.length} of {entries.length} total records · mmol/L
           </p>
         </div>
 
@@ -333,10 +333,10 @@ export const LogbookView: React.FC<LogbookViewProps> = ({
                     return (
                       <tr key={entry.id} className="hover:bg-slate-50/70">
                         <td className="py-2.5 pl-4 pr-3 font-mono tabular-nums text-slate-700 whitespace-nowrap">
-                          {formatUkDate(entry.timestamp)}
+                          {formatDate(entry.timestamp)}
                         </td>
                         <td className="py-2.5 px-3 font-mono tabular-nums text-slate-600 whitespace-nowrap">
-                          {formatUkTime(entry.timestamp)}
+                          {formatTime(entry.timestamp)}
                         </td>
                         <td className="py-2.5 px-3 text-right font-mono tabular-nums font-semibold text-slate-900">
                           {typeof entry.glucoseMmol === 'number'

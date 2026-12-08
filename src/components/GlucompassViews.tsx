@@ -5,7 +5,7 @@ import {
   buildCalendarHeatmap,
   buildSevenDayGrid,
   formatNhsNumber,
-  formatUkDateTime,
+  formatDateTime,
 } from '../utils/ukClinical';
 import {
   createEncryptedBackup,
@@ -223,7 +223,7 @@ export const VitalsAndKetonesPanel: React.FC<{
             return (
               <tr key={row.id} className="hover:bg-slate-50/70">
                 <td className="py-2.5 pl-4 pr-3 font-mono tabular-nums text-slate-700 whitespace-nowrap">
-                  {formatUkDateTime(row.timestamp)}
+                  {formatDateTime(row.timestamp)}
                 </td>
                 <td className={`py-2.5 px-3 text-right font-mono tabular-nums ${kClass}`}>
                   {k !== undefined ? `${k.toFixed(1)}` : '—'}
@@ -436,7 +436,7 @@ export const BackupAndPatientsModal: React.FC<BackupAndPatientsModalProps> = ({
     setSnapshot(null);
     setStatusMsg({
       tone: 'success',
-      text: `Undid the restore: your data from ${new Date(snapshot.savedAt).toLocaleString('en-GB')} is back.`,
+      text: `Undid the restore: your data from ${new Date(snapshot.savedAt).toLocaleString()} is back.`,
     });
   };
 
@@ -486,7 +486,7 @@ export const BackupAndPatientsModal: React.FC<BackupAndPatientsModalProps> = ({
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-md border border-slate-200 bg-slate-50 p-3 text-xs text-slate-700">
             <span>
               Your data from before the last restore (
-              {new Date(snapshot.savedAt).toLocaleString('en-GB')}; {snapshot.workspaces.length}{' '}
+              {new Date(snapshot.savedAt).toLocaleString()}; {snapshot.workspaces.length}{' '}
               patient(s), {countEntries(snapshot.workspaces)} entries) is kept for undo.
             </span>
             <button

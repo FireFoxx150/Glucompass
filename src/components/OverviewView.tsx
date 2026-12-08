@@ -15,7 +15,7 @@ import type {
   SavedMeal,
 } from '../types/diabetes';
 import type { ClinicalMetrics } from '../utils/ukClinical';
-import { formatUkDate, formatUkDateTime } from '../utils/ukClinical';
+import { formatDate, formatDateTime } from '../utils/ukClinical';
 import { exportEntriesToCsv } from '../utils/csvExport';
 import {
   AgpModalDayChart,
@@ -99,7 +99,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
           </h1>
           <p className="text-xs text-slate-500 font-mono tabular-nums">
             {profile.fullName} · NHS {profile.nhsNumber} · Period{' '}
-            {formatUkDate(metrics.startDateIso)} – {formatUkDate(metrics.endDateIso)} ·{' '}
+            {formatDate(metrics.startDateIso)} – {formatDate(metrics.endDateIso)} ·{' '}
             {metrics.totalGlucoseReadings} BG readings ({metrics.readingsPerDay}/day)
             {metrics.cgmActiveTimePct !== null ? ` · CGM ${metrics.cgmActiveTimePct}% active` : ''}
           </p>
@@ -476,7 +476,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               <ul className="mt-2 space-y-1 text-xs text-slate-600 font-mono tabular-nums">
                 {metrics.hypoEpisodes.slice(0, 3).map((ep) => (
                   <li key={ep.id} className="flex items-center justify-between">
-                    <span>{formatUkDateTime(ep.timestamp)}</span>
+                    <span>{formatDateTime(ep.timestamp)}</span>
                     <span className="font-semibold text-rose-700">
                       {ep.glucoseMmol?.toFixed(1)} mmol/L
                     </span>

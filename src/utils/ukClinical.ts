@@ -11,25 +11,72 @@ export function mmolToMgDl(mmol: number): number {
   return Math.round(mmol * MGDL_PER_MMOL);
 }
 
-export function formatUkDate(iso: string): string {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '—';
-  const dd = String(d.getDate()).padStart(2, '0');
-  const mm = String(d.getMonth() + 1).padStart(2, '0');
-  const yyyy = d.getFullYear();
-  return `${dd}/${mm}/${yyyy}`;
+// Dates and times follow the system's regional settings (or the locale set below).
+let displayLocale: string | undefined;
+let dateFormatter: Intl.DateTimeFormat | undefined;
+let timeFormatter: Intl.DateTimeFormat | undefined;
+
+/** Overrides the locale used for dates and times. Pass nothing to follow the system again. */
+export function setDisplayLocale(locale?: string): void {
+  displayLocale = locale;
+  dateFormatter = undefined;
+  timeFormatter = undefined;
 }
 
-export function formatUkTime(iso: string): string {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '—';
-  const hh = String(d.getHours()).padStart(2, '0');
-  const min = String(d.getMinutes()).padStart(2, '0');
-  return `${hh}:${min}`;
+export function getDisplayLocale(): string | undefined {
+  return displayLocale;
 }
 
-export function formatUkDateTime(iso: string): string {
-  return `${formatUkDate(iso)} ${formatUkTime(iso)}`;
+function getDateFormatter(): Intl.DateTimeFormat {
+  dateFormatter ??= new Intl.DateTimeFormat(displayLocale, {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  });
+  return dateFormatter;
+}
+
+function getTimeFormatter(): Intl.DateTimeFormat {
+  timeFormatter ??= new Intl.DateTimeFormat(displayLocale, { hour: '2-digit', minute: '2-digit' });
+  return timeFormatter;
+}
+
+/** A plain date like 1990-05-01 is a calendar day, not a moment in UTC, so read it as local time. */
+function parseDisplayDate(iso: string): Date {
+  const plain = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  return plain ? new Date(Number(plain[1]), Number(plain[2]) - 1, Number(plain[3])) : new Date(iso);
+}
+
+export function formatDate(iso: string): string {
+  const d = parseDisplayDate(iso);
+  if (Number.isNaN(d.getTime())) return '—';
+  return getDateFormatter().format(d);
+}
+
+export function formatTime(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '—';
+  return getTimeFormatter().format(d);
+}
+
+/** The order the system writes day, month and year in, for reading ambiguous dates such as 03/04/2026. */
+export function dateFieldOrder(): 'dmy' | 'mdy' | 'ymd' {
+  const order = getDateFormatter()
+    .formatToParts(new Date(2001, 10, 22))
+    .filter((p) => p.type === 'day' || p.type === 'month' || p.type === 'year')
+    .map((p) => p.type[0]);
+  const joined = order.join('');
+  return joined === 'mdy' || joined === 'ymd' ? joined : 'dmy';
+}
+
+/** True when the system shows times with AM and PM. */
+export function usesTwelveHourClock(): boolean {
+  const cycle = getTimeFormatter().resolvedOptions().hourCycle;
+  return cycle === 'h11' || cycle === 'h12';
+}
+
+export function formatDateTime(iso: string): string {
+  return `${formatDate(iso)} ${formatTime(iso)}`;
 }
 
 export function formatNhsNumber(raw: string): string {
@@ -683,8 +730,8 @@ export function buildSevenDayGrid(entries: DiabetesEntry[]): SevenDayRow[] {
 
     rows.push({
       dateKey,
-      ukDate: `${dd}/${mm}/${yyyy}`,
-      weekday: d.toLocaleDateString('en-GB', { weekday: 'short' }),
+      ukDate: formatDate(d.toISOString()),
+      weekday: d.toLocaleDateString(displayLocale, { weekday: 'short' }),
       slots,
       basalTotal: Math.round(basalTotal * 10) / 10,
       tddTotal: Math.round((basalTotal + bolusTotal) * 10) / 10,

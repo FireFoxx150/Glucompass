@@ -4,8 +4,8 @@ import type { DiabetesEntry, PatientProfile, TargetPreset } from '../types/diabe
 import {
   calculateClinicalMetrics,
   formatNhsNumber,
-  formatUkDate,
-  formatUkDateTime,
+  formatDate,
+  formatDateTime,
   validateNhsNumber,
 } from '../utils/ukClinical';
 import { exportPersonalExcelWorkbook } from '../utils/excelExport';
@@ -111,8 +111,8 @@ export const GpReportView: React.FC<GpReportViewProps> = ({
         nhsNumberValidChecksum: nhsCheck.valid,
       },
       period: {
-        startUk: formatUkDate(metrics.startDateIso),
-        endUk: formatUkDate(metrics.endDateIso),
+        startUk: formatDate(metrics.startDateIso),
+        endUk: formatDate(metrics.endDateIso),
         activeDays: metrics.activeDays,
       },
       glycaemicMetrics: {
@@ -133,7 +133,7 @@ export const GpReportView: React.FC<GpReportViewProps> = ({
       detectedPatterns: metrics.patterns,
       timeOfDayMatrix: metrics.timeOfDayStats,
       hypoglycaemiaEvents: metrics.hypoEpisodes.map((e) => ({
-        timestampUk: formatUkDateTime(e.timestamp),
+        timestampUk: formatDateTime(e.timestamp),
         glucoseMmol: e.glucoseMmol,
         notes: e.notes ?? null,
       })),
@@ -155,11 +155,11 @@ export const GpReportView: React.FC<GpReportViewProps> = ({
       `Clinic Header,${profile.clinicHeaderBrand || 'NHS Primary Care Diabetes Summary'}`,
       `Patient Name,${profile.fullName}`,
       `NHS Number,${profile.nhsNumber}`,
-      `Date of Birth,${formatUkDate(profile.dateOfBirth)}`,
+      `Date of Birth,${formatDate(profile.dateOfBirth)}`,
       `GP Practice,${profile.gpPractice}`,
       `Diabetes Type,${profile.diabetesType}`,
       `Regimen,${profile.regimen}`,
-      `Reporting Period,${formatUkDate(metrics.startDateIso)} to ${formatUkDate(metrics.endDateIso)}`,
+      `Reporting Period,${formatDate(metrics.startDateIso)} to ${formatDate(metrics.endDateIso)}`,
       `Mean Blood Glucose (mmol/L),${metrics.meanMmol ?? ''}`,
       `Standard Deviation (mmol/L),${metrics.sdMmol ?? ''}`,
       `Coefficient of Variation (%CV),${metrics.cvPercent ?? ''}`,
@@ -200,7 +200,7 @@ export const GpReportView: React.FC<GpReportViewProps> = ({
             UK GP &amp; Clinic Report Builder
           </h1>
           <p className="mt-0.5 text-xs text-slate-500">
-            Formatted to UK NHS &amp; NICE standards (mmol/L, IFCC mmol/mol, DD/MM/YYYY)
+            Formatted to UK NHS &amp; NICE standards (mmol/L, IFCC mmol/mol, dates in your system format)
           </p>
         </div>
 
@@ -534,9 +534,9 @@ export const GpReportView: React.FC<GpReportViewProps> = ({
               <p className="mt-0.5 text-xs text-slate-600">{presetLabel}</p>
             </div>
             <div className="text-right text-xs font-mono tabular-nums text-slate-700">
-              <div>Generated: {formatUkDate(new Date().toISOString())}</div>
+              <div>Generated: {formatDate(new Date().toISOString())}</div>
               <div>
-                Period: {formatUkDate(metrics.startDateIso)} – {formatUkDate(metrics.endDateIso)}
+                Period: {formatDate(metrics.startDateIso)} – {formatDate(metrics.endDateIso)}
               </div>
               <div>
                 Data Sufficiency: {metrics.activeDays} days · {metrics.readingsPerDay} BG/day
@@ -556,7 +556,7 @@ export const GpReportView: React.FC<GpReportViewProps> = ({
             </div>
             <div>
               <span className="block text-[11px] text-slate-500">Date of Birth</span>
-              <span className="font-mono text-slate-900">{formatUkDate(profile.dateOfBirth)}</span>
+              <span className="font-mono text-slate-900">{formatDate(profile.dateOfBirth)}</span>
             </div>
             <div>
               <span className="block text-[11px] text-slate-500">Classification</span>
@@ -819,7 +819,7 @@ export const GpReportView: React.FC<GpReportViewProps> = ({
                   {metrics.hypoEpisodes.slice(0, 10).map((ep) => (
                     <tr key={ep.id}>
                       <td className="py-1.5 pr-3 font-mono tabular-nums">
-                        {formatUkDateTime(ep.timestamp)}
+                        {formatDateTime(ep.timestamp)}
                       </td>
                       <td className="py-1.5 px-2 text-right font-mono font-semibold text-rose-700">
                         {ep.glucoseMmol?.toFixed(1)} mmol/L
@@ -846,7 +846,7 @@ export const GpReportView: React.FC<GpReportViewProps> = ({
               Clinician Review Signature &amp; GMC/NMC No.
             </div>
             <div className="border-t border-slate-300 pt-1.5 text-[11px] text-slate-500">
-              Date Reviewed (DD/MM/YYYY)
+              Date Reviewed
             </div>
           </div>
         </footer>
