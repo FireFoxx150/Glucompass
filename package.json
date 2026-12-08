@@ -79,7 +79,8 @@
       "packageCategory": "science",
       "priority": "optional",
       "fpm": [
-        "build/udev/70-glucompass-meters.rules=/lib/udev/rules.d/70-glucompass-meters.rules"
+        "build/udev/70-glucompass-meters.rules=/lib/udev/rules.d/70-glucompass-meters.rules",
+        "build/man/glucompass.1=/usr/share/man/man1/glucompass.1"
       ]
     }
   },

@@ -1,0 +1,44 @@
+.TH GLUCOMPASS 1 "2026-12-08" "Glucompass 0.1.6" "User Commands"
+.SH NAME
+glucompass \- local-first glucose and insulin diary
+.SH SYNOPSIS
+.B glucompass
+.RI [ options ]
+.SH DESCRIPTION
+Glucompass opens a desktop window with a glucose and insulin logbook, NICE-style metrics
+(time in range, GMI, variability), a dose calculator, CSV import and export, encrypted backups
+and a GP report.
+It can read some USB meters directly.
+All data stays on your computer. Glucompass has no server and sends nothing over the network.
+.PP
+Glucompass is not a medical device. The dose calculator and insulin-on-board figures are a guide
+only. Check every dose against your clinician's advice.
+.SH OPTIONS
+Glucompass is an Electron application, so it accepts the usual Electron and Chromium options.
+It has no options of its own.
+.TP
+.BI \-\-user\-data\-dir= DIR
+Keep the logbook and settings in
+.I DIR
+instead of the default folder. Useful for a second profile or for testing.
+.SH USB METERS
+GlucoRx Nexus, Nexus Mini, Ultra, Go and HCT meters connect through Connect GlucoRx on the
+Device Sync page. Abbott FreeStyle Precision Neo and Optium Neo meters connect through Connect
+FreeStyle Neo; that driver is experimental and has not been tested on a real meter.
+.PP
+The package installs a udev rule so your user can open these meters. Unplug and replug the meter
+after installing.
+.SH FILES
+.TP
+.I ~/.config/Glucompass
+The logbook, settings and other data for your account.
+.TP
+.I /opt/Glucompass
+The installed application.
+.TP
+.I /lib/udev/rules.d/70-glucompass-meters.rules
+Lets your user open the supported USB meters.
+.SH SEE ALSO
+The project page, https://github.com/FireFoxx150/Glucompass, has the documentation and issue tracker.
+.SH AUTHORS
+Glucompass is released under the MIT licence.

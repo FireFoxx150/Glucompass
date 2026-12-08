@@ -46,6 +46,12 @@ Notes:
 - Supported USB meters: GlucoRx Nexus / Nexus Mini / Ultra / Go / HCT (tested on an HCT) and Abbott FreeStyle Precision Neo / Optium Neo (experimental, simulated tests only). The `.deb` installs a udev rule so your user can open them; replug the meter after installing.
 - Bluetooth meters need BlueZ running and the Bluetooth adapter switched on.
 
+## Documentation
+
+- [Development guide](docs/development.md), [contributing](CONTRIBUTING.md) and [releasing](RELEASING.md)
+- [Security policy](SECURITY.md) and [code of conduct](CODE_OF_CONDUCT.md)
+- `man glucompass` after installing the `.deb`
+
 ## Licence
 
 MIT. See [LICENSE](LICENSE). Credits for the open-source projects the meter drivers follow are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

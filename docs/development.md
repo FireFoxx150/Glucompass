@@ -1,0 +1,50 @@
+# Development
+
+## Build and run
+
+- `bun install` installs everything. All packages are dev dependencies, because the app ships as a built bundle.
+- `bun run dev` serves the web app at http://localhost:3000 with hot reload.
+- `bun run build` writes the production site to `dist/`.
+- `bun run electron` builds, then opens the desktop app from the source tree.
+- `bun run dist:deb` builds `release/glucompass_<version>_amd64.deb` with electron-builder.
+
+## Checks
+
+- `bun run lint` runs `tsc --noEmit`.
+- `bun run test` runs the Vitest suite once. Run a single file with `bun run test src/utils/personalTools.test.ts`.
+- There is no CI yet. Run both commands before every commit.
+
+## Repository layout
+
+- `src/App.tsx`: app shell, workspace loading and saving, backup and restore wiring.
+- `src/components/`: one file per screen (`OverviewView`, `LogbookView`, `DeviceSyncView`, `CsvImportView`, `GpReportView`) plus shared pieces.
+- `src/utils/`: all the logic, so it can be tested without the UI.
+  - `ukClinical.ts`, `glucoseThresholds.ts`: unit conversion, time in range, GMI, variability.
+  - `personalTools.ts`: bolus calculator and insulin on board.
+  - `backupCrypto.ts`, `workspaceValidation.ts`, `restoreSnapshot.ts`: encrypted backups and restore.
+  - `glucorxProtocol.ts`, `freestyleProtocol.ts`: meter drivers. `glucorxHid.ts` and `freestyleHid.ts` connect them to WebHID.
+  - `csvImporter.ts`, `singleValueExport.ts`: CSV import.
+  - `csvExport.ts`, `excelExport.ts`: exports.
+- `electron/main.cjs`: the desktop shell. It serves `dist/` from a fixed `app://glucompass` origin, applies a strict content security policy and provides the device pickers.
+- `build/`: icons, the udev rules (`build/udev/`) and the man page (`build/man/`).
+- `docs/images/`: README screenshots.
+
+## Data and storage
+
+Data lives in the browser storage of the Electron profile (`~/.config/Glucompass`). The storage keys keep their old `diabass_uk_` prefix and the backup format IDs `DIABASS_UK_LOCAL_V1` and `DIABASS_UK_ENCRYPTED_V1` on purpose, so existing data and backups still load. Do not rename them.
+
+## Adding a meter driver
+
+1. Write the protocol against a small transport interface (see `HidTransport` in `glucorxProtocol.ts`) so a fake meter can drive it in tests.
+2. Convert to mmol/L and clamp HI and LO readings with a note.
+3. Add a WebHID or Web Serial wrapper, a button in `DeviceSyncView.tsx`, and an entry in `meterProtocols.ts`.
+4. For a USB HID meter, add its vendor and product ID to `build/udev/70-glucompass-meters.rules`.
+5. Mark it experimental until it has read a real meter, and credit any source in `THIRD_PARTY_NOTICES.md`.
+
+## Screenshots
+
+README screenshots use made-up data only. Run the desktop app with a throwaway profile (`--user-data-dir`) and `--remote-debugging-port`, seed demo data, then capture each screen. Never use real readings.
+
+## Releases
+
+See [RELEASING.md](../RELEASING.md).
