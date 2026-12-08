@@ -44,7 +44,7 @@ sudo cp 70-glucompass-meters.rules /etc/udev/rules.d/
 sudo udevadm control --reload && sudo udevadm trigger
 ```
 
-Unplug and replug the meter afterwards. These two builds haven't been tried with a real meter.
+Unplug and replug the meter afterwards. Both builds were tested with a GlucoRx HCT. Other meters haven't been tried with them.
 
 ## Where your data lives
 

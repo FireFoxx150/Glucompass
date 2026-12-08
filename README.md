@@ -62,7 +62,7 @@ chmod +x Glucompass-<version>.AppImage && ./Glucompass-<version>.AppImage
 flatpak install --user Glucompass-<version>-x86_64.flatpak && flatpak run io.github.firefoxx150.glucompass
 ```
 
-Neither can install the udev rule, so for a USB meter copy [`build/udev/70-glucompass-meters.rules`](build/udev/70-glucompass-meters.rules) to `/etc/udev/rules.d/`, run `sudo udevadm control --reload && sudo udevadm trigger`, and replug the meter. The Flatpak has no network access. Build them yourself with `bun run dist:appimage` and `bun run dist:flatpak`.
+Neither can install the udev rule, so for a USB meter copy [`build/udev/70-glucompass-meters.rules`](build/udev/70-glucompass-meters.rules) to `/etc/udev/rules.d/`, run `sudo udevadm control --reload && sudo udevadm trigger`, and replug the meter. Both were tested with a GlucoRx HCT. The Flatpak has no network access. Build them yourself with `bun run dist:appimage` and `bun run dist:flatpak`.
 
 ## Documentation
 
