@@ -38,7 +38,7 @@ The desktop build wraps the site in Electron, which gives it Chromium's Bluetoot
 ```bash
 bun run electron    # build the site and run it in Electron
 bun run dist:deb    # build release/glucompass_<version>_amd64.deb
-sudo apt install ./release/glucompass_0.1.4_amd64.deb
+sudo apt install ./release/glucompass_0.1.5_amd64.deb
 ```
 
 Notes:
