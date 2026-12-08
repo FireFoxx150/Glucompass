@@ -25,14 +25,14 @@
     "@vitejs/plugin-react": "^6.1.1",
     "electron": "^45.6.1",
     "electron-builder": "^26.18.0",
+    "exceljs": "^4.4.0",
     "lucide-react": "^0.546.0",
     "react": "^19.0.1",
     "react-dom": "^19.0.1",
     "tailwindcss": "^4.3.3",
     "typescript": "^7.0.2",
     "vite": "^8.3.0",
-    "vitest": "^5.1.2",
-    "xlsx": "^0.18.5"
+    "vitest": "^5.1.2"
   },
   "description": "Local-first blood glucose and insulin monitor with meter sync and NHS/NICE GP reports",
   "homepage": "https://github.com/FireFoxx150/Glucompass",

@@ -1,4 +1,3 @@
-import * as XLSX from 'xlsx';
 import type { DiabetesEntry, PatientProfile } from '../types/diabetes';
 import {
   buildSevenDayGrid,
@@ -9,12 +8,12 @@ import {
   getMealContextLabel,
 } from './ukClinical';
 
-export function exportPersonalExcelWorkbook(
+export async function exportPersonalExcelWorkbook(
   entries: DiabetesEntry[],
   profile: PatientProfile,
   startDate?: string,
   endDate?: string
-): number {
+): Promise<number> {
   const startMs = startDate ? new Date(`${startDate}T00:00:00`).getTime() : 0;
   const endMs = endDate ? new Date(`${endDate}T23:59:59`).getTime() : Infinity;
 
@@ -195,13 +194,26 @@ export function exportPersonalExcelWorkbook(
     ]),
   ];
 
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(summaryRows), 'Summary');
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(logbookRows), 'Logbook');
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(gridRows), '7-Day Grid');
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(vitalsRows), 'Vitals & Ketones');
+  // Loaded on demand: the library is large and only needed when exporting.
+  const ExcelJS = (await import('exceljs')).default;
+  const wb = new ExcelJS.Workbook();
+  const sheets: Array<[string, unknown[][]]> = [
+    ['Summary', summaryRows],
+    ['Logbook', logbookRows],
+    ['7-Day Grid', gridRows],
+    ['Vitals & Ketones', vitalsRows],
+  ];
+  for (const [name, rows] of sheets) wb.addWorksheet(name).addRows(rows);
 
-  const fileName = `glucompass-export-${new Date().toISOString().slice(0, 10)}.xlsx`;
-  XLSX.writeFile(wb, fileName);
+  const buffer = await wb.xlsx.writeBuffer();
+  const blob = new Blob([buffer], {
+    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `glucompass-export-${new Date().toISOString().slice(0, 10)}.xlsx`;
+  a.click();
+  URL.revokeObjectURL(url);
   return filtered.length;
 }
