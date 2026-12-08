@@ -541,7 +541,7 @@ export function calculateClinicalMetrics(
       severity: 'warning',
       title: `Nocturnal hypoglycaemia pattern (${nocturnalHypos.length} events)`,
       detail:
-        `Multiple readings <${formatGlucose(HYPO_LEVEL_1_MMOL, true)} recorded between 00:00 and 05:59. Consider reviewing evening basal timing/dose with clinician.`,
+        `Multiple readings <${formatGlucose(HYPO_LEVEL_1_MMOL, true)} recorded between 00:00 and 05:59. Consider discussing these with your diabetes team.`,
     });
   }
 
