@@ -1,0 +1,15 @@
+**Glucompass**
+
+- [Home](Home)
+- [Installing](Installing)
+- [Getting started](Getting-started)
+- [Logging readings and doses](Logging-readings-and-doses)
+- [Connecting a meter](Connecting-a-meter)
+- [Importing a CSV file](Importing-a-CSV-file)
+- [Overview and metrics](Overview-and-metrics)
+- [Units and regional formats](Units-and-regional-formats)
+- [GP report and exports](GP-report-and-exports)
+- [Privacy and security](Privacy-and-security)
+- [Backups and restoring](Backups-and-restoring)
+- [Troubleshooting](Troubleshooting)
+- [FAQ](FAQ)
