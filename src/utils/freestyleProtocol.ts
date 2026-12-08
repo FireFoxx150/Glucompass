@@ -8,7 +8,7 @@
  * Transport-agnostic: callers supply a `FreeStyleTransport`.
  */
 import type { DiabetesEntry } from '../types/diabetes';
-import { mgDlToMmol } from './ukClinical';
+import { mgDlToMmolExact } from './units';
 
 export const FREESTYLE_USB_VENDOR_ID = 0x1a61; // Abbott
 export const FREESTYLE_PRECISION_NEO_PRODUCT_ID = 0x3850;
@@ -176,7 +176,7 @@ export function recordsToEntries(records: FreeStyleRecord[], deviceName: string)
       mgdl = GLUCOSE_HIGH_MGDL;
       notes = 'Meter reported HI (above 500 mg/dL / 27.8 mmol/L)';
     }
-    return { ...base, glucoseMmol: mgDlToMmol(mgdl), notes };
+    return { ...base, glucoseMmol: mgDlToMmolExact(mgdl), notes };
   });
 }
 

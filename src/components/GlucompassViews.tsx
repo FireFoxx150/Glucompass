@@ -1,4 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
+import { formatGlucose, formatGlucoseRange, formatWeight, weightUnitLabel } from '../utils/units';
 import { Download, Lock, Plus, ShieldCheck, Trash2, Upload, UserCheck, X } from 'lucide-react';
 import type { DiabetesEntry, PatientProfile, PatientWorkspace } from '../types/diabetes';
 import {
@@ -77,7 +78,7 @@ export const SevenDayGlucompassGrid: React.FC<{
                     className="border-l border-slate-100 py-2 px-2 text-center align-top"
                   >
                     <div className={`text-xs ${getBgClass(cell.bg)}`}>
-                      {cell.bg !== undefined ? cell.bg.toFixed(1) : '—'}
+                      {cell.bg !== undefined ? formatGlucose(cell.bg) : '—'}
                     </div>
                     {(cell.bolus !== undefined || cell.carbs !== undefined) && (
                       <div className="mt-0.5 text-[10px] text-slate-500">
@@ -97,7 +98,7 @@ export const SevenDayGlucompassGrid: React.FC<{
                 <span className="font-semibold text-slate-900">{row.tddTotal}U</span>
               </td>
               <td className="py-2.5 pl-2 pr-4 text-right font-semibold text-slate-900 whitespace-nowrap">
-                {row.meanBg !== null ? `${row.meanBg.toFixed(1)}` : '—'}
+                {row.meanBg !== null ? formatGlucose(row.meanBg) : '—'}
               </td>
             </tr>
           ))}
@@ -123,7 +124,7 @@ export const MonthlyCalendarHeatmap: React.FC<{
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-        <span>35-day rolling glycaemic adherence calendar (UK target {profile.targetLowMmol}–{profile.targetHighMmol} mmol/L)</span>
+        <span>35-day rolling glycaemic adherence calendar (UK target {formatGlucoseRange(profile.targetLowMmol, profile.targetHighMmol, true)})</span>
         <div className="flex items-center gap-4 text-[11px]">
           <span className="inline-flex items-center gap-1.5">
             <span className="inline-block h-2.5 w-2.5 rounded-xs border border-emerald-300 bg-emerald-100" />
@@ -156,7 +157,7 @@ export const MonthlyCalendarHeatmap: React.FC<{
               )}
             </div>
             <div className="mt-1.5 font-mono text-sm font-semibold tabular-nums">
-              {cell.meanMmol !== null ? `${cell.meanMmol.toFixed(1)} mmol/L` : 'No BG'}
+              {cell.meanMmol !== null ? formatGlucose(cell.meanMmol, true) : 'No BG'}
             </div>
             <div className="mt-0.5 flex items-center justify-between font-mono text-[11px] text-slate-600 tabular-nums">
               <span>{cell.inRangePct !== null ? `${cell.inRangePct}% TIR` : '—'}</span>
@@ -203,7 +204,7 @@ export const VitalsAndKetonesPanel: React.FC<{
             <th className="py-2.5 pl-4 pr-3 font-medium">UK Timestamp</th>
             <th className="py-2.5 px-3 font-medium text-right">Ketones (mmol/L)</th>
             <th className="py-2.5 px-3 font-medium text-right">Blood Pressure</th>
-            <th className="py-2.5 px-3 font-medium text-right">Weight (kg)</th>
+            <th className="py-2.5 px-3 font-medium text-right">Weight ({weightUnitLabel()})</th>
             <th className="py-2.5 px-3 font-medium text-right">Activity</th>
             <th className="py-2.5 px-3 font-medium">Oral Medication</th>
             <th className="py-2.5 pl-3 pr-4 font-medium">Notes</th>
@@ -234,7 +235,7 @@ export const VitalsAndKetonesPanel: React.FC<{
                     : '—'}
                 </td>
                 <td className="py-2.5 px-3 text-right font-mono tabular-nums text-slate-800">
-                  {row.weightKg !== undefined ? `${row.weightKg.toFixed(1)}` : '—'}
+                  {row.weightKg !== undefined ? formatWeight(row.weightKg) : '—'}
                 </td>
                 <td className="py-2.5 px-3 text-right font-mono tabular-nums text-slate-700">
                   {row.activityMinutes !== undefined

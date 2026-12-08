@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { formatGlucose, formatGlucoseRange, glucoseUnitLabel } from '../utils/units';
 import { Clock } from 'lucide-react';
 import type { DiabetesEntry, PatientProfile } from '../types/diabetes';
 import { calculateDailySummary, formatDateTime } from '../utils/ukClinical';
@@ -45,15 +46,15 @@ export const DailySummaryCard: React.FC<DailySummaryCardProps> = ({
           <div className="text-xs font-medium text-slate-500">Average Blood Glucose (24h)</div>
           <div className="mt-1.5 flex items-baseline gap-1.5">
             <span className="font-mono text-2xl font-semibold tabular-nums text-slate-900">
-              {summary.avgGlucoseMmol !== null ? summary.avgGlucoseMmol.toFixed(1) : '—'}
+              {summary.avgGlucoseMmol !== null ? formatGlucose(summary.avgGlucoseMmol) : '—'}
             </span>
-            <span className="font-mono text-xs text-slate-400">mmol/L</span>
+            <span className="font-mono text-xs text-slate-400">{glucoseUnitLabel()}</span>
           </div>
           <div className="mt-1 font-mono text-xs text-slate-500 tabular-nums">
             {summary.readingCount > 0 &&
             summary.minGlucoseMmol !== null &&
             summary.maxGlucoseMmol !== null
-              ? `${summary.readingCount} readings · ${summary.minGlucoseMmol.toFixed(1)}–${summary.maxGlucoseMmol.toFixed(1)} mmol/L`
+              ? `${summary.readingCount} readings · ${formatGlucoseRange(summary.minGlucoseMmol, summary.maxGlucoseMmol, true)}`
               : 'No glucose readings in 24h'}
           </div>
         </div>
@@ -61,7 +62,7 @@ export const DailySummaryCard: React.FC<DailySummaryCardProps> = ({
         {/* Time in Range (24h) */}
         <div className="rounded-md border border-slate-100 bg-slate-50/70 p-3.5">
           <div className="text-xs font-medium text-slate-500">
-            Time in Range ({profile.targetLowMmol}–{profile.targetHighMmol})
+            Time in Range ({formatGlucoseRange(profile.targetLowMmol, profile.targetHighMmol)})
           </div>
           <div className="mt-1.5 flex items-baseline gap-1.5">
             <span

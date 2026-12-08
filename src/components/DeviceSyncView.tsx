@@ -1,4 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react';
+import { GlucoseInput } from './GlucoseInput';
+import { glucoseUnitLabel } from '../utils/units';
 import { Bluetooth, CheckCircle2, FileUp, Terminal, Usb } from 'lucide-react';
 import type {
   BasalSegment,
@@ -472,20 +474,19 @@ export const DeviceSyncView: React.FC<DeviceSyncViewProps> = ({
                 />
               </label>
               <label className="inline-flex items-center gap-1.5 text-slate-600">
-                ISF (mmol/L)
-                <input
-                  type="number"
-                  step="0.1"
-                  value={profile.isfMmolPerUnit ?? ''}
-                  placeholder="Not set"
-                  onChange={(e) =>
-                    onUpdateProfile({
-                      ...profile,
-                      isfMmolPerUnit: Number(e.target.value) || undefined,
-                    })
-                  }
-                  className="w-14 rounded border border-slate-200 px-1.5 py-1 font-mono text-slate-900"
-                />
+                ISF ({glucoseUnitLabel()})
+                <span className="w-16">
+                  <GlucoseInput
+                    ariaLabel={`Correction factor, ${glucoseUnitLabel()} per unit`}
+                    mode="perUnit"
+                    valueMmol={profile.isfMmolPerUnit}
+                    minMmol={0.2}
+                    maxMmol={25}
+                    placeholder="Not set"
+                    onChangeMmol={(v) => onUpdateProfile({ ...profile, isfMmolPerUnit: v })}
+                    className="w-full rounded border border-slate-200 px-1.5 py-1 font-mono text-slate-900"
+                  />
+                </span>
               </label>
             </div>
           </div>

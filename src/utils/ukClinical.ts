@@ -1,5 +1,6 @@
 import type { DiabetesEntry, MealContext, PatientProfile } from '../types/diabetes';
-import { HYPO_LEVEL_2_MMOL, MARKED_HYPER_MMOL } from './glucoseThresholds';
+import { HYPO_LEVEL_1_MMOL, HYPO_LEVEL_2_MMOL, MARKED_HYPER_MMOL } from './glucoseThresholds';
+import { formatGlucose } from './units';
 
 export const MGDL_PER_MMOL = 18.0182;
 
@@ -139,10 +140,10 @@ export function getGlucoseClassification(
   tone: 'very_low' | 'low' | 'in_range' | 'high' | 'very_high';
 } {
   if (mmol < HYPO_LEVEL_2_MMOL) {
-    return { label: 'Level 2 Hypo (<3.0)', shortLabel: 'Very Low', tone: 'very_low' };
+    return { label: `Level 2 Hypo (<${formatGlucose(HYPO_LEVEL_2_MMOL)})`, shortLabel: 'Very Low', tone: 'very_low' };
   }
   if (mmol < profile.targetLowMmol) {
-    return { label: 'Level 1 Hypo (<3.9)', shortLabel: 'Low', tone: 'low' };
+    return { label: `Level 1 Hypo (<${formatGlucose(HYPO_LEVEL_1_MMOL)})`, shortLabel: 'Low', tone: 'low' };
   }
   if (mmol <= profile.targetHighMmol) {
     return { label: 'In Target Range', shortLabel: 'In Range', tone: 'in_range' };
@@ -150,7 +151,7 @@ export function getGlucoseClassification(
   if (mmol <= MARKED_HYPER_MMOL) {
     return { label: 'Above Target', shortLabel: 'High', tone: 'high' };
   }
-  return { label: 'Marked Hyper (>13.9)', shortLabel: 'Very High', tone: 'very_high' };
+  return { label: `Marked Hyper (>${formatGlucose(MARKED_HYPER_MMOL)})`, shortLabel: 'Very High', tone: 'very_high' };
 }
 
 export interface TimeOfDaySlotStat {
@@ -540,7 +541,7 @@ export function calculateClinicalMetrics(
       severity: 'warning',
       title: `Nocturnal hypoglycaemia pattern (${nocturnalHypos.length} events)`,
       detail:
-        'Multiple readings <3.9 mmol/L recorded between 00:00 and 05:59. Consider reviewing evening basal timing/dose with clinician.',
+        `Multiple readings <${formatGlucose(HYPO_LEVEL_1_MMOL, true)} recorded between 00:00 and 05:59. Consider reviewing evening basal timing/dose with clinician.`,
     });
   }
 
@@ -584,9 +585,9 @@ export function calculateClinicalMetrics(
     patterns.push({
       id: 'dvla-flag',
       severity: 'warning',
-      title: `DVLA pre-drive check below 5.0 mmol/L (${belowFiveChecks} occurrence${belowFiveChecks > 1 ? 's' : ''})`,
+      title: `DVLA pre-drive check below ${formatGlucose(5.0, true)} (${belowFiveChecks} occurrence${belowFiveChecks > 1 ? 's' : ''})`,
       detail:
-        'UK DVLA guidance requires ≥5.0 mmol/L before driving; treat below 4.0 or take carbs if 4.0–4.9 and re-test.',
+        `UK DVLA guidance requires ≥${formatGlucose(5.0, true)} before driving; treat below ${formatGlucose(4.0, true)} or take carbs if ${formatGlucose(4.0)}–${formatGlucose(4.9)} and re-test.`,
     });
   }
 

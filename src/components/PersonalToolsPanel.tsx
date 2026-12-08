@@ -1,4 +1,6 @@
 import React, { useMemo, useState } from 'react';
+import { GlucoseInput } from './GlucoseInput';
+import { formatGlucose, glucoseUnitLabel, parseGlucoseInput, useUnitPrefs } from '../utils/units';
 import { Bell, Calculator, Clock, Plus, Search, Trash2, Utensils } from 'lucide-react';
 import type {
   ActiveReminder,
@@ -40,6 +42,7 @@ export const PersonalToolsPanel: React.FC<PersonalToolsPanelProps> = ({
   onStartReminder,
   onDismissReminder,
 }) => {
+  const unitPrefs = useUnitPrefs();
   const [activeTool, setActiveTool] = useState<'bolus' | 'meals' | 'basal_timers'>('bolus');
 
   // Bolus calculator state
@@ -48,7 +51,7 @@ export const PersonalToolsPanel: React.FC<PersonalToolsPanelProps> = ({
     [entries]
   );
   const [bgInput, setBgInput] = useState<string>(
-    latestBg !== undefined ? latestBg.toFixed(1) : '6.5'
+    latestBg !== undefined ? formatGlucose(latestBg) : formatGlucose(6.5)
   );
   const [carbsInput, setCarbsInput] = useState<string>('50');
   const [activityRedPct, setActivityRedPct] = useState<number>(0);
@@ -60,10 +63,11 @@ export const PersonalToolsPanel: React.FC<PersonalToolsPanelProps> = ({
     [entries, profile.diaHours]
   );
 
+  const parsedBg = bgInput.trim() ? parseGlucoseInput(bgInput) : null;
   const bolusResult = useMemo(
     () =>
       calculateBolusSuggestion({
-        currentBgMmol: bgInput ? parseFloat(bgInput) : undefined,
+        currentBgMmol: parsedBg && 'mmol' in parsedBg ? parsedBg.mmol : undefined,
         carbsGrams: carbsInput ? parseFloat(carbsInput) || 0 : 0,
         icrGramsPerUnit: profile.icrGramsPerUnit,
         isfMmolPerUnit: profile.isfMmolPerUnit,
@@ -71,7 +75,7 @@ export const PersonalToolsPanel: React.FC<PersonalToolsPanelProps> = ({
         activeIobUnits: iobSummary.totalIobUnits,
         activityReductionPct: activityRedPct,
       }),
-    [bgInput, carbsInput, profile, iobSummary.totalIobUnits, activityRedPct]
+    [bgInput, carbsInput, profile, iobSummary.totalIobUnits, activityRedPct, unitPrefs.glucose]
   );
 
   // Meal library state
@@ -104,12 +108,12 @@ export const PersonalToolsPanel: React.FC<PersonalToolsPanelProps> = ({
   const [customTimerMins, setCustomTimerMins] = useState('120');
 
   const handleLogCalculatedBolus = (startTwoHourTimer: boolean) => {
-    const bgVal = bgInput ? parseFloat(bgInput) : undefined;
+    const bgVal = parsedBg && 'mmol' in parsedBg ? parsedBg.mmol : undefined;
     const carbsVal = carbsInput ? parseInt(carbsInput, 10) : undefined;
     onAddEntry({
       id: `bolus-calc-${Date.now()}`,
       timestamp: new Date().toISOString(),
-      glucoseMmol: bgVal !== undefined && !Number.isNaN(bgVal) ? Math.round(bgVal * 10) / 10 : undefined,
+      glucoseMmol: bgVal !== undefined ? (unitPrefs.glucose === 'mmol/L' ? Math.round(bgVal * 10) / 10 : bgVal) : undefined,
       bolusUnits: bolusResult.suggestedRoundedUnits > 0 ? bolusResult.suggestedRoundedUnits : undefined,
       bolusName: profile.rapidInsulin.split(' ')[0],
       carbsGrams: carbsVal && carbsVal > 0 ? carbsVal : undefined,
@@ -206,14 +210,19 @@ export const PersonalToolsPanel: React.FC<PersonalToolsPanelProps> = ({
           <div className="space-y-4 lg:col-span-7">
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 text-xs">
               <div>
-                <label className="block font-medium text-slate-700">Current BG (mmol/L)</label>
+                <label className="block font-medium text-slate-700">Current BG ({glucoseUnitLabel()})</label>
                 <input
-                  type="number"
-                  step="0.1"
+                  type="text"
+                  inputMode="decimal"
                   value={bgInput}
                   onChange={(e) => setBgInput(e.target.value)}
                   className="mt-1 w-full rounded border border-slate-200 px-2.5 py-1.5 font-mono text-slate-900"
                 />
+                {parsedBg && 'error' in parsedBg && (
+                  <p role="alert" className="mt-1 text-[11px] text-rose-700">
+                    {parsedBg.error} No dose is suggested until this is fixed.
+                  </p>
+                )}
               </div>
               <div>
                 <label className="block font-medium text-slate-700">Planned Carbs (g)</label>
@@ -282,36 +291,27 @@ export const PersonalToolsPanel: React.FC<PersonalToolsPanelProps> = ({
                 />
               </div>
               <div>
-                <label className="block text-[11px] text-slate-500">ISF (mmol/L per 1U)</label>
-                <input
-                  type="number"
-                  step="0.1"
-                  min="0.5"
-                  value={profile.isfMmolPerUnit ?? ''}
+                <label className="block text-[11px] text-slate-500">ISF ({glucoseUnitLabel()} per 1U)</label>
+                <GlucoseInput
+                  ariaLabel={`Correction factor, ${glucoseUnitLabel()} per unit`}
+                  mode="perUnit"
+                  valueMmol={profile.isfMmolPerUnit}
+                  minMmol={0.2}
+                  maxMmol={25}
                   placeholder="Not set"
-                  onChange={(e) =>
-                    onUpdateProfile({
-                      ...profile,
-                      isfMmolPerUnit: Number(e.target.value) || undefined,
-                    })
-                  }
+                  onChangeMmol={(v) => onUpdateProfile({ ...profile, isfMmolPerUnit: v })}
                   className="mt-1 w-full rounded border border-slate-200 bg-white px-2 py-1 font-mono text-slate-900"
                 />
               </div>
               <div>
-                <label className="block text-[11px] text-slate-500">Target BG (mmol/L)</label>
-                <input
-                  type="number"
-                  step="0.1"
-                  min="4.0"
-                  max="10.0"
-                  value={profile.targetBgMmol ?? 6.0}
-                  onChange={(e) =>
-                    onUpdateProfile({
-                      ...profile,
-                      targetBgMmol: Number(e.target.value) || 6.0,
-                    })
-                  }
+                <label className="block text-[11px] text-slate-500">Target BG ({glucoseUnitLabel()})</label>
+                <GlucoseInput
+                  ariaLabel={`Target blood glucose, ${glucoseUnitLabel()}`}
+                  mode="level"
+                  valueMmol={profile.targetBgMmol ?? 6.0}
+                  minMmol={4.0}
+                  maxMmol={10.0}
+                  onChangeMmol={(v) => onUpdateProfile({ ...profile, targetBgMmol: v ?? 6.0 })}
                   className="mt-1 w-full rounded border border-slate-200 bg-white px-2 py-1 font-mono text-slate-900"
                 />
               </div>
@@ -572,13 +572,13 @@ export const PersonalToolsPanel: React.FC<PersonalToolsPanelProps> = ({
                 3-day fasting avg:{' '}
                 <strong>
                   {basalSummary.threeDayFastingMean !== null
-                    ? `${basalSummary.threeDayFastingMean.toFixed(1)} mmol/L`
+                    ? formatGlucose(basalSummary.threeDayFastingMean, true)
                     : '—'}
                 </strong>{' '}
                 · 7-day avg:{' '}
                 <strong>
                   {basalSummary.sevenDayFastingMean !== null
-                    ? `${basalSummary.sevenDayFastingMean.toFixed(1)} mmol/L`
+                    ? formatGlucose(basalSummary.sevenDayFastingMean, true)
                     : '—'}
                 </strong>
               </span>
@@ -613,7 +613,7 @@ export const PersonalToolsPanel: React.FC<PersonalToolsPanelProps> = ({
                                 : 'text-amber-700'
                         }`}
                       >
-                        {d.fastingBgMmol !== null ? `${d.fastingBgMmol.toFixed(1)} mmol/L` : '—'}
+                        {d.fastingBgMmol !== null ? formatGlucose(d.fastingBgMmol, true) : '—'}
                       </td>
                       <td className="py-1.5 px-2 text-right text-teal-700">
                         {d.basalUnits !== null ? `${d.basalUnits.toFixed(1)} U` : '—'}

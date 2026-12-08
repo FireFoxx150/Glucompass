@@ -6,6 +6,7 @@ import type {
   ThemeMode,
 } from '../utils/accessibility';
 import { getDefaultAccessibilityPrefs } from '../utils/accessibility';
+import { UnitsSelector } from './UnitsSelector';
 
 interface AccessibilityModalProps {
   prefs: AccessibilityPrefs;
@@ -77,6 +78,17 @@ export const AccessibilityModal: React.FC<AccessibilityModalProps> = ({
         </div>
 
         <div className="mt-5 space-y-5 text-xs">
+          {/* Units */}
+          <div>
+            <div className="font-semibold text-slate-800">Units</div>
+            <p className="mt-0.5 text-[11px] text-slate-500">
+              Changes what is shown, typed and exported. Your saved readings are not altered.
+            </p>
+            <div className="mt-2">
+              <UnitsSelector />
+            </div>
+          </div>
+
           {/* Colour Theme */}
           <div>
             <div className="font-semibold text-slate-800">Colour Theme</div>

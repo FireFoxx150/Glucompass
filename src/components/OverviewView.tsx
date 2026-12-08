@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { formatGlucose, formatGlucoseRange, formatHba1c, formatNumber, formatSensitivity, formatWeight, glucoseUnitLabel } from '../utils/units';
 import {
   Accessibility,
   Download,
@@ -25,6 +26,8 @@ import {
 import { MonthlyCalendarHeatmap } from './GlucompassViews';
 import { PersonalToolsPanel } from './PersonalToolsPanel';
 import { DailySummaryCard } from './DailySummaryCard';
+import { UnitsSelector } from './UnitsSelector';
+import { setUnitPrefs, suggestUnitsForRegion, useUnitPrefs } from '../utils/units';
 
 interface OverviewViewProps {
   entries: DiabetesEntry[];
@@ -69,6 +72,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
   onToggleTheme,
   onOpenA11yModal,
 }) => {
+  const unitPrefs = useUnitPrefs();
   const [exportNotice, setExportNotice] = useState<string | null>(null);
 
   const windowOptions: Array<{ id: number | 'all'; label: string }> = [
@@ -187,6 +191,24 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
           <p className="mt-1 text-xs text-slate-600">
             Your logbook is empty. Everything stays on this computer. Three steps to get going:
           </p>
+          <div className="mt-4 rounded-md border border-slate-200 bg-white p-4">
+            <p className="text-xs font-semibold text-slate-900">Choose your units</p>
+            <p className="mt-1 text-xs text-slate-600">
+              Pre-selected from your system region. Change any of them now or later under Display.
+            </p>
+            <div className="mt-3">
+              <UnitsSelector suggestion={suggestUnitsForRegion(navigator.language)} />
+            </div>
+            {!unitPrefs.chosen && (
+              <button
+                type="button"
+                onClick={() => setUnitPrefs({ ...suggestUnitsForRegion(navigator.language), chosen: true })}
+                className="mt-3 rounded-md bg-sky-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-sky-800"
+              >
+                Use these units
+              </button>
+            )}
+          </div>
           <ol className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3">
             <li className="rounded-md border border-slate-200 bg-white p-4">
               <p className="text-xs font-semibold text-slate-900">1. Set your insulin ratios</p>
@@ -243,12 +265,12 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
           <div className="text-xs font-medium text-slate-500">Mean Blood Glucose</div>
           <div className="mt-1.5 flex items-baseline gap-1.5">
             <span className="font-mono text-2xl font-semibold tabular-nums text-slate-900">
-              {metrics.meanMmol !== null ? metrics.meanMmol.toFixed(1) : '—'}
+              {metrics.meanMmol !== null ? formatGlucose(metrics.meanMmol) : '—'}
             </span>
-            <span className="font-mono text-xs text-slate-400">mmol/L</span>
+            <span className="font-mono text-xs text-slate-400">{unitPrefs.glucose}</span>
           </div>
           <div className="mt-1 text-xs text-slate-500 font-mono tabular-nums">
-            SD: {metrics.sdMmol !== null ? `${metrics.sdMmol.toFixed(1)} mmol/L` : '—'}
+            SD: {metrics.sdMmol !== null ? formatGlucose(metrics.sdMmol, true) : '—'}
           </div>
         </div>
 
@@ -256,19 +278,25 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
           <div className="text-xs font-medium text-slate-500">Est. HbA1c (IFCC GMI)</div>
           <div className="mt-1.5 flex items-baseline gap-1.5">
             <span className="font-mono text-2xl font-semibold tabular-nums text-slate-900">
-              {metrics.gmiIfccMmolMol !== null ? metrics.gmiIfccMmolMol : '—'}
+              {formatHba1c(metrics.gmiIfccMmolMol, metrics.gmiDcctPercent)}
             </span>
-            <span className="font-mono text-xs text-slate-400">mmol/mol</span>
+            <span className="font-mono text-xs text-slate-400">{unitPrefs.hba1c}</span>
           </div>
           <div className="mt-1 text-xs text-slate-500 font-mono tabular-nums">
-            DCCT equiv:{' '}
-            {metrics.gmiDcctPercent !== null ? `${metrics.gmiDcctPercent.toFixed(1)}%` : '—'}
+            {unitPrefs.hba1c === '%' ? 'IFCC equiv: ' : 'DCCT equiv: '}
+            {unitPrefs.hba1c === '%'
+              ? metrics.gmiIfccMmolMol !== null
+                ? `${metrics.gmiIfccMmolMol} mmol/mol`
+                : '—'
+              : metrics.gmiDcctPercent !== null
+                ? `${formatNumber(metrics.gmiDcctPercent, 1)}%`
+                : '—'}
           </div>
         </div>
 
         <div className="rounded-lg border border-slate-200 bg-white p-4">
           <div className="text-xs font-medium text-slate-500">
-            Time in Range ({profile.targetLowMmol}–{profile.targetHighMmol})
+            Time in Range ({formatGlucoseRange(profile.targetLowMmol, profile.targetHighMmol)})
           </div>
           <div className="mt-1.5 flex items-baseline gap-1.5">
             <span
@@ -346,7 +374,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
 
         <div className="rounded-lg border border-slate-200 bg-white px-4 py-3">
           <div className="text-[11px] font-medium text-slate-500">
-            DVLA Pre-Drive Compliance (≥5.0)
+            DVLA Pre-Drive Compliance (≥{formatGlucose(5.0)})
           </div>
           <div className="mt-1 font-mono text-sm font-semibold tabular-nums text-slate-900">
             {metrics.dvla.totalDriveChecks > 0
@@ -355,8 +383,8 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
           </div>
           <div className="mt-0.5 text-[11px] text-slate-500">
             {metrics.dvla.belowFiveChecks > 0
-              ? `${metrics.dvla.belowFiveChecks} reading below 5.0 mmol/L`
-              : 'All logged drives ≥5.0 mmol/L'}
+              ? `${metrics.dvla.belowFiveChecks} reading below ${formatGlucose(5.0, true)}`
+              : `All logged drives ≥${formatGlucose(5.0, true)}`}
           </div>
         </div>
 
@@ -370,7 +398,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               : 'BP —'}{' '}
             ·{' '}
             {metrics.vitals.latestWeightKg !== null
-              ? `${metrics.vitals.latestWeightKg.toFixed(1)} kg`
+              ? formatWeight(metrics.vitals.latestWeightKg, true)
               : 'Wt —'}
           </div>
           <div className="mt-0.5 text-[11px] text-slate-500">
@@ -392,7 +420,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
           </div>
           <div className="mt-0.5 text-[11px] text-slate-500 font-mono">
             ICR {profile.icrGramsPerUnit ? `1:${profile.icrGramsPerUnit}g` : '—'} · ISF{' '}
-            {profile.isfMmolPerUnit ? `1:${profile.isfMmolPerUnit}` : '—'}
+            {profile.isfMmolPerUnit ? `1:${formatSensitivity(profile.isfMmolPerUnit)} ${glucoseUnitLabel()}` : '—'}
           </div>
         </div>
       </div>
@@ -419,7 +447,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               Longitudinal Blood Glucose &amp; Insulin Timeline
             </h2>
             <p className="text-xs text-slate-500">
-              Combined BGM/CGM readings (mmol/L) aligned with bolus, basal, and pump doses (U)
+              Combined BGM/CGM readings ({unitPrefs.glucose}) aligned with bolus, basal, and pump doses (U)
             </p>
           </div>
           <div className="text-xs text-slate-500 font-mono tabular-nums">
@@ -443,7 +471,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               </p>
             </div>
             <span className="text-xs text-slate-500 font-mono">
-              Target {profile.targetLowMmol}–{profile.targetHighMmol} mmol/L
+              Target {formatGlucoseRange(profile.targetLowMmol, profile.targetHighMmol, true)}
             </span>
           </div>
           <AgpModalDayChart
@@ -467,7 +495,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
 
           <div className="mt-4 border-t border-slate-100 pt-3">
             <div className="flex items-center justify-between text-xs font-medium text-slate-700">
-              <span>Recorded Hypo Events (&lt;{profile.targetLowMmol} mmol/L)</span>
+              <span>Recorded Hypo Events (&lt;{formatGlucose(profile.targetLowMmol, true)})</span>
               <span className="font-mono tabular-nums text-rose-700">
                 {metrics.hypoEpisodes.length} events
               </span>
@@ -478,14 +506,14 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                   <li key={ep.id} className="flex items-center justify-between">
                     <span>{formatDateTime(ep.timestamp)}</span>
                     <span className="font-semibold text-rose-700">
-                      {ep.glucoseMmol?.toFixed(1)} mmol/L
+                      {ep.glucoseMmol !== undefined ? formatGlucose(ep.glucoseMmol, true) : '—'}
                     </span>
                   </li>
                 ))}
               </ul>
             ) : (
               <p className="mt-1.5 text-xs text-slate-500">
-                No readings below {profile.targetLowMmol} mmol/L in this period.
+                No readings below {formatGlucose(profile.targetLowMmol, true)} in this period.
               </p>
             )}
           </div>
@@ -547,7 +575,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 <th className="py-2 pr-4 font-medium">Clinical Window</th>
                 <th className="py-2 px-3 font-medium">Time</th>
                 <th className="py-2 px-3 font-medium text-right">Readings</th>
-                <th className="py-2 px-3 font-medium text-right">Mean (mmol/L)</th>
+                <th className="py-2 px-3 font-medium text-right">Mean ({unitPrefs.glucose})</th>
                 <th className="py-2 px-3 font-medium text-right">Range (Min–Max)</th>
                 <th className="py-2 px-3 font-medium text-right">In Target (%)</th>
                 <th className="py-2 pl-3 font-medium text-right">Avg Bolus (U)</th>
@@ -562,11 +590,11 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                   <td className="py-2.5 px-3 text-slate-500">{slot.hoursLabel}</td>
                   <td className="py-2.5 px-3 text-right text-slate-700">{slot.count}</td>
                   <td className="py-2.5 px-3 text-right font-semibold text-slate-900">
-                    {slot.meanMmol !== null ? slot.meanMmol.toFixed(1) : '—'}
+                    {slot.meanMmol !== null ? formatGlucose(slot.meanMmol) : '—'}
                   </td>
                   <td className="py-2.5 px-3 text-right text-slate-600">
                     {slot.minMmol !== null && slot.maxMmol !== null
-                      ? `${slot.minMmol.toFixed(1)}–${slot.maxMmol.toFixed(1)}`
+                      ? formatGlucoseRange(slot.minMmol, slot.maxMmol)
                       : '—'}
                   </td>
                   <td className="py-2.5 px-3 text-right">

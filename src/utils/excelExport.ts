@@ -1,4 +1,5 @@
 import type { DiabetesEntry, PatientProfile } from '../types/diabetes';
+import { formatGlucose, formatGlucoseRange, glucoseUnitLabel, toDisplayGlucose, toDisplayWeight, weightUnitLabel } from './units';
 import {
   buildSevenDayGrid,
   calculateClinicalMetrics,
@@ -15,6 +16,11 @@ import {
 function dateCell(iso: string): Date | string {
   const d = new Date(iso);
   return Number.isNaN(d.getTime()) ? '' : new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+}
+
+/** A glucose value from the 7-day grid in the chosen unit, or blank. */
+function gridBg(mmol: number | null | undefined): number | string {
+  return mmol === null || mmol === undefined ? '' : toDisplayGlucose(mmol);
 }
 
 /** A time of day as a fraction of a day, which spreadsheets show as a time with the hh:mm format. */
@@ -58,22 +64,22 @@ export async function exportPersonalExcelWorkbook(
     [],
     ['Metric', 'Value', 'UK Reference'],
     [
-      'Mean Blood Glucose (mmol/L)',
-      metrics.meanMmol !== null ? metrics.meanMmol : '',
-      `${profile.targetLowMmol}–${profile.targetHighMmol} mmol/L target`,
+      `Mean Blood Glucose (${glucoseUnitLabel()})`,
+      metrics.meanMmol !== null ? toDisplayGlucose(metrics.meanMmol) : '',
+      `${formatGlucoseRange(profile.targetLowMmol, profile.targetHighMmol, true)} target`,
     ],
-    ['Standard Deviation (mmol/L)', metrics.sdMmol ?? '', ''],
+    [`Standard Deviation (${glucoseUnitLabel()})`, metrics.sdMmol !== null ? toDisplayGlucose(metrics.sdMmol) : '', ''],
     ['Glycaemic Variability (%CV)', metrics.cvPercent ?? '', 'Target <= 36%'],
     ['Estimated HbA1c (IFCC mmol/mol)', metrics.gmiIfccMmolMol ?? '', 'GMI equivalent'],
     ['Estimated HbA1c (DCCT %)', metrics.gmiDcctPercent ?? '', ''],
     ['Time in Range (%)', metrics.tir.inRangePct, 'Target > 70%'],
     [
-      'Time Below Range (<3.9 mmol/L %)',
+      `Time Below Range (<${formatGlucose(profile.targetLowMmol, true)} %)`,
       Number((metrics.tir.lowPct + metrics.tir.veryLowPct).toFixed(1)),
       'Target < 4%',
     ],
     [
-      'Time Above Range (>10.0 mmol/L %)',
+      `Time Above Range (>${formatGlucose(profile.targetHighMmol, true)} %)`,
       Number((metrics.tir.highPct + metrics.tir.veryHighPct).toFixed(1)),
       'Target < 25%',
     ],
@@ -83,7 +89,7 @@ export async function exportPersonalExcelWorkbook(
     [
       'DVLA Pre-Drive Compliance',
       `${metrics.dvla.compliantChecks}/${metrics.dvla.totalDriveChecks}`,
-      '>= 5.0 mmol/L required',
+      `>= ${formatGlucose(5.0, true)} required`,
     ],
   ];
 
@@ -92,7 +98,7 @@ export async function exportPersonalExcelWorkbook(
     [
       'Date',
       'Time',
-      'Blood Glucose (mmol/L)',
+      `Blood Glucose (${glucoseUnitLabel()})`,
       'Status',
       'CGM',
       'Bolus (U)',
@@ -101,7 +107,7 @@ export async function exportPersonalExcelWorkbook(
       'Carbs (g)',
       'Ketones (mmol/L)',
       'BP (mmHg)',
-      'Weight (kg)',
+      `Weight (${weightUnitLabel()})`,
       'Activity (min)',
       'Oral Med',
       'DVLA Pre-Drive',
@@ -113,7 +119,7 @@ export async function exportPersonalExcelWorkbook(
     ...filtered.map((e) => [
       dateCell(e.timestamp),
       timeCell(e.timestamp),
-      typeof e.glucoseMmol === 'number' ? e.glucoseMmol : '',
+      typeof e.glucoseMmol === 'number' ? toDisplayGlucose(e.glucoseMmol) : '',
       typeof e.glucoseMmol === 'number'
         ? getGlucoseClassification(e.glucoseMmol, profile).shortLabel
         : '',
@@ -124,7 +130,7 @@ export async function exportPersonalExcelWorkbook(
       e.carbsGrams ?? '',
       e.ketonesMmol ?? '',
       e.bpSystolic && e.bpDiastolic ? `${e.bpSystolic}/${e.bpDiastolic}` : '',
-      e.weightKg ?? '',
+      e.weightKg !== undefined ? toDisplayWeight(e.weightKg) : '',
       e.activityMinutes ?? '',
       e.oralMedName ? `${e.oralMedName}${e.oralMedDose ? ` ${e.oralMedDose}` : ''}` : '',
       e.preDriveCheck || e.mealContext === 'driving' ? 'Yes' : '',
@@ -152,24 +158,24 @@ export async function exportPersonalExcelWorkbook(
       'Bedtime BG',
       'Basal (U)',
       'TDD (U)',
-      'Mean BG (mmol/L)',
+      `Mean BG (${glucoseUnitLabel()})`,
     ],
     ...sevenDay.map((r) => [
       r.weekday,
       r.ukDate,
-      r.slots.night.bg ?? '',
-      r.slots.breakfast.bg ?? '',
+      gridBg(r.slots.night.bg),
+      gridBg(r.slots.breakfast.bg),
       r.slots.breakfast.bolus ?? '',
-      r.slots.post_breakfast.bg ?? '',
-      r.slots.lunch.bg ?? '',
+      gridBg(r.slots.post_breakfast.bg),
+      gridBg(r.slots.lunch.bg),
       r.slots.lunch.bolus ?? '',
-      r.slots.post_lunch.bg ?? '',
-      r.slots.dinner.bg ?? '',
+      gridBg(r.slots.post_lunch.bg),
+      gridBg(r.slots.dinner.bg),
       r.slots.dinner.bolus ?? '',
-      r.slots.bedtime.bg ?? '',
+      gridBg(r.slots.bedtime.bg),
       r.basalTotal,
       r.tddTotal,
-      r.meanBg ?? '',
+      gridBg(r.meanBg),
     ]),
   ];
 
@@ -190,7 +196,7 @@ export async function exportPersonalExcelWorkbook(
       'BP Systolic',
       'BP Diastolic',
       'Pulse (bpm)',
-      'Weight (kg)',
+      `Weight (${weightUnitLabel()})`,
       'Activity (min)',
       'Oral Medication',
       'Notes',
@@ -202,7 +208,7 @@ export async function exportPersonalExcelWorkbook(
       e.bpSystolic ?? '',
       e.bpDiastolic ?? '',
       e.pulseBpm ?? '',
-      e.weightKg ?? '',
+      e.weightKg !== undefined ? toDisplayWeight(e.weightKg) : '',
       e.activityMinutes ?? '',
       e.oralMedName ? `${e.oralMedName}${e.oralMedDose ? ` ${e.oralMedDose}` : ''}` : '',
       e.notes ?? '',

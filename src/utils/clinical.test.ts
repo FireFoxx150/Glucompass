@@ -181,8 +181,10 @@ describe('parseSerialMeterLines', () => {
       '2026-12-06 08:15, 115, mg/dL\n06/12/2026,09:00,180',
       'Meter'
     );
-    expect(a.glucoseMmol).toBe(6.4);
-    expect(b.glucoseMmol).toBe(10);
+    expect(a.glucoseMmol).toBeCloseTo(115 / 18.0182, 6);
+    expect(b.glucoseMmol).toBeCloseTo(180 / 18.0182, 6);
+    // Kept at full precision, so it converts back to exactly the number the meter showed.
+    expect(Math.round((a.glucoseMmol ?? 0) * 18.0182)).toBe(115);
   });
 
   it('skips lines it cannot parse', () => {

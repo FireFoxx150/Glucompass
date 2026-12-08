@@ -3,7 +3,7 @@
  * nothing says what it is. Small values are insulin doses (units); larger ones are glucose (mg/dL).
  */
 import type { DiabetesEntry } from '../types/diabetes';
-import { mgDlToMmol } from './ukClinical';
+import { mgDlToMmolExact } from './units';
 
 /** Values below this are treated as insulin units; the meters' lowest glucose reading is 20 mg/dL, in practice far above this. */
 export const INSULIN_MAX_UNITS = 50;
@@ -58,7 +58,7 @@ export function parseSingleValueExport(
       );
     } else {
       glucoseCount++;
-      entries.push({ ...base, glucoseMmol: mgDlToMmol(value) });
+      entries.push({ ...base, glucoseMmol: mgDlToMmolExact(value) });
     }
   }
   return { entries, glucoseCount, insulinCount, skippedRows };

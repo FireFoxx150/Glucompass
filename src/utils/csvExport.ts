@@ -1,4 +1,5 @@
 import type { DiabetesEntry, PatientProfile } from '../types/diabetes';
+import { glucoseUnitLabel, toDisplayGlucose, toDisplayWeight, weightUnitLabel } from './units';
 import {
   formatDate,
   formatTime,
@@ -49,7 +50,7 @@ export function exportEntriesToCsv(
     'Date',
     'Time',
     'ISO Timestamp',
-    'Blood Glucose (mmol/L)',
+    `Blood Glucose (${glucoseUnitLabel()})`,
     'Range Status',
     'CGM',
     'Bolus Insulin (U)',
@@ -59,7 +60,7 @@ export function exportEntriesToCsv(
     'Blood Ketones (mmol/L)',
     'Blood Pressure (mmHg)',
     'Pulse (bpm)',
-    'Weight (kg)',
+    `Weight (${weightUnitLabel()})`,
     'Activity (mins)',
     'Activity Intensity',
     'Oral Medication',
@@ -74,7 +75,7 @@ export function exportEntriesToCsv(
     formatDate(e.timestamp),
     formatTime(e.timestamp),
     e.timestamp,
-    typeof e.glucoseMmol === 'number' ? e.glucoseMmol.toFixed(1) : '',
+    typeof e.glucoseMmol === 'number' ? toDisplayGlucose(e.glucoseMmol).toFixed(glucoseUnitLabel() === 'mg/dL' ? 0 : 1) : '',
     typeof e.glucoseMmol === 'number'
       ? getGlucoseClassification(e.glucoseMmol, profile).shortLabel
       : '',
@@ -86,7 +87,7 @@ export function exportEntriesToCsv(
     typeof e.ketonesMmol === 'number' ? e.ketonesMmol.toFixed(1) : '',
     e.bpSystolic && e.bpDiastolic ? `${e.bpSystolic}/${e.bpDiastolic}` : '',
     typeof e.pulseBpm === 'number' ? e.pulseBpm : '',
-    typeof e.weightKg === 'number' ? e.weightKg.toFixed(1) : '',
+    typeof e.weightKg === 'number' ? toDisplayWeight(e.weightKg).toFixed(1) : '',
     typeof e.activityMinutes === 'number' ? e.activityMinutes : '',
     e.activityIntensity ?? '',
     e.oralMedName ? `${e.oralMedName}${e.oralMedDose ? ` ${e.oralMedDose}` : ''}` : '',

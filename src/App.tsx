@@ -32,6 +32,8 @@ import { GpReportView } from './components/GpReportView';
 import { AddEntryModal } from './components/AddEntryModal';
 import { BackupAndPatientsModal } from './components/GlucompassViews';
 import { AccessibilityModal } from './components/AccessibilityModal';
+import { useUnitPrefs } from './utils/units';
+import { entryFingerprint } from './utils/entryFingerprint';
 
 const STORAGE_KEYS = {
   workspaces: 'diabass_uk_workspaces_v2',
@@ -100,6 +102,7 @@ function loadInitialWorkspaces(): InitialLoad {
 }
 
 export default function App() {
+  const unitPrefs = useUnitPrefs();
   const [activeView, setActiveView] = useState<AppView>('overview');
   const [windowDays, setWindowDays] = useState<number | 'all'>(30);
   const [showAddModal, setShowAddModal] = useState(false);
@@ -279,12 +282,12 @@ export default function App() {
       const existingFingerprints = new Set(
         ws.entries.map(
           (e) =>
-            `${e.timestamp.slice(0, 16)}|${e.glucoseMmol ?? ''}|${e.bolusUnits ?? ''}|${e.basalUnits ?? ''}|${e.ketonesMmol ?? ''}`
+            entryFingerprint(e)
         )
       );
       const uniqueIncoming: DiabetesEntry[] = [];
       for (const item of incoming) {
-        const fp = `${item.timestamp.slice(0, 16)}|${item.glucoseMmol ?? ''}|${item.bolusUnits ?? ''}|${item.basalUnits ?? ''}|${item.ketonesMmol ?? ''}`;
+        const fp = entryFingerprint(item);
         if (!existingFingerprints.has(fp)) {
           existingFingerprints.add(fp);
           uniqueIncoming.push(item);
@@ -499,7 +502,7 @@ export default function App() {
         </div>
       )}
 
-      <main id="main-content" tabIndex={-1} className="mx-auto max-w-7xl px-4 py-6 sm:px-6 focus:outline-none">
+      <main key={`${unitPrefs.glucose}|${unitPrefs.hba1c}|${unitPrefs.weight}`} id="main-content" tabIndex={-1} className="mx-auto max-w-7xl px-4 py-6 sm:px-6 focus:outline-none">
         {activeView === 'overview' && (
           <OverviewView
             entries={activeWorkspace.entries}

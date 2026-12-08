@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { formatGlucose, fromDisplayWeight, glucoseUnitLabel, parseGlucoseInput, toDisplayWeight, weightUnitLabel } from '../utils/units';
 import { X } from 'lucide-react';
 import type {
   ActiveReminder,
@@ -73,9 +74,10 @@ export const AddEntryModal: React.FC<AddEntryModalProps> = ({
   );
 
   const bolusPreview = useMemo(() => {
-    const gNum = glucose ? parseFloat(glucose) : undefined;
+    const parsedBg = glucose.trim() ? parseGlucoseInput(glucose) : null;
+    const gNum = parsedBg && 'mmol' in parsedBg ? parsedBg.mmol : undefined;
     const carbNum = carbs ? parseInt(carbs, 10) : 0;
-    const hasBg = gNum !== undefined && !Number.isNaN(gNum);
+    const hasBg = gNum !== undefined;
     const hasCarbs = !Number.isNaN(carbNum) && carbNum > 0;
     if (!hasBg && !hasCarbs) return null;
 
@@ -103,7 +105,12 @@ export const AddEntryModal: React.FC<AddEntryModalProps> = ({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const gNum = glucose ? parseFloat(glucose) : undefined;
+    const parsedBg = glucose.trim() ? parseGlucoseInput(glucose) : null;
+    if (parsedBg && 'error' in parsedBg) {
+      setError(parsedBg.error);
+      return;
+    }
+    const gNum = parsedBg ? parsedBg.mmol : undefined;
     const bolNum = bolus ? parseFloat(bolus) : undefined;
     const basNum = basal ? parseFloat(basal) : undefined;
     const carbNum = carbs ? parseInt(carbs, 10) : undefined;
@@ -111,7 +118,8 @@ export const AddEntryModal: React.FC<AddEntryModalProps> = ({
     const sysNum = bpSystolic ? parseInt(bpSystolic, 10) : undefined;
     const diaNum = bpDiastolic ? parseInt(bpDiastolic, 10) : undefined;
     const pulNum = pulseBpm ? parseInt(pulseBpm, 10) : undefined;
-    const wtNum = weightKg ? parseFloat(weightKg) : undefined;
+    const wtDisplay = weightKg ? parseFloat(weightKg) : undefined;
+    const wtNum = wtDisplay !== undefined && !Number.isNaN(wtDisplay) ? fromDisplayWeight(wtDisplay) : undefined;
     const actNum = activityMins ? parseInt(activityMins, 10) : undefined;
 
     const hasAny =
@@ -135,8 +143,9 @@ export const AddEntryModal: React.FC<AddEntryModalProps> = ({
       return;
     }
 
+    // A value typed in mmol/L keeps the 0.1 the user typed; one typed in mg/dL is kept unrounded so it shows as typed.
     const validGlucose =
-      gNum !== undefined && !Number.isNaN(gNum) ? Math.round(gNum * 10) / 10 : undefined;
+      gNum !== undefined ? (glucoseUnitLabel() === 'mmol/L' ? Math.round(gNum * 10) / 10 : gNum) : undefined;
     const isDriving = preDriveCheck || mealContext === 'driving';
 
     onSave({
@@ -156,7 +165,7 @@ export const AddEntryModal: React.FC<AddEntryModalProps> = ({
       bpDiastolic: diaNum !== undefined && !Number.isNaN(diaNum) ? diaNum : undefined,
       pulseBpm: pulNum !== undefined && !Number.isNaN(pulNum) ? pulNum : undefined,
       weightKg:
-        wtNum !== undefined && !Number.isNaN(wtNum) ? Math.round(wtNum * 10) / 10 : undefined,
+        wtNum !== undefined && !Number.isNaN(wtNum) ? Math.round(wtNum * 100) / 100 : undefined,
       activityMinutes: actNum !== undefined && !Number.isNaN(actNum) ? actNum : undefined,
       activityIntensity: actNum ? activityIntensity : undefined,
       oralMedName: oralMedName.trim() || undefined,
@@ -241,14 +250,12 @@ export const AddEntryModal: React.FC<AddEntryModalProps> = ({
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block font-medium text-slate-700">
-                Blood Glucose (mmol/L)
+                Blood Glucose ({glucoseUnitLabel()})
               </label>
               <input
-                type="number"
-                step="0.1"
-                min="0.5"
-                max="35"
-                placeholder="e.g. 6.4"
+                type="text"
+                inputMode="decimal"
+                placeholder={glucoseUnitLabel() === 'mg/dL' ? 'e.g. 115' : 'e.g. 6.4'}
                 value={glucose}
                 onChange={(e) => setGlucose(e.target.value)}
                 className="mt-1 w-full rounded border border-slate-200 px-3 py-1.5 font-mono text-slate-900"
@@ -280,7 +287,7 @@ export const AddEntryModal: React.FC<AddEntryModalProps> = ({
               onChange={(e) => setPreDriveCheck(e.target.checked)}
               className="rounded border-slate-300"
             />
-            Mark as UK DVLA pre-drive check (minimum 5.0 mmol/L threshold)
+            Mark as UK DVLA pre-drive check (minimum {formatGlucose(5.0, true)} threshold)
           </label>
 
           <div className="grid grid-cols-3 gap-3">
@@ -381,13 +388,13 @@ export const AddEntryModal: React.FC<AddEntryModalProps> = ({
                     />
                   </div>
                   <div>
-                    <label className="block font-medium text-slate-700">Weight (kg)</label>
+                    <label className="block font-medium text-slate-700">Weight ({weightUnitLabel()})</label>
                     <input
                       type="number"
                       step="0.1"
-                      min="20"
-                      max="300"
-                      placeholder="e.g. 78.2"
+                      min={toDisplayWeight(20)}
+                      max={toDisplayWeight(300)}
+                      placeholder={weightUnitLabel() === 'lb' ? 'e.g. 172' : 'e.g. 78.2'}
                       value={weightKg}
                       onChange={(e) => setWeightKg(e.target.value)}
                       className="mt-1 w-full rounded border border-slate-200 bg-white px-2.5 py-1.5 font-mono text-slate-900"

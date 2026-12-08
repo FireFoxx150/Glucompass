@@ -1,5 +1,5 @@
 import type { DiabetesEntry, MealContext } from '../types/diabetes';
-import { mgDlToMmol } from './ukClinical';
+import { mgDlToMmolExact } from './units';
 
 export interface HardwareCapabilities {
   webBluetooth: boolean;
@@ -184,7 +184,7 @@ export function parseBleGlucoseMeasurement(
       } else {
         // kg/L -> mg/dL (val * 100000) -> mmol/L
         const mgDl = val * 100000;
-        glucoseMmol = mgDlToMmol(mgDl);
+        glucoseMmol = mgDlToMmolExact(mgDl);
       }
     }
   }
@@ -333,7 +333,7 @@ export function parseSerialMeterLines(rawText: string, deviceName: string): Diab
       if (!Number.isNaN(dt.getTime()) && !Number.isNaN(rawVal)) {
         const mmol =
           unitHint === 'mg/dl' || (!unitHint && rawVal > 35)
-            ? mgDlToMmol(rawVal)
+            ? mgDlToMmolExact(rawVal)
             : Math.round(rawVal * 10) / 10;
         entries.push({
           id: `usb-serial-${dt.getTime()}-${i}`,
@@ -351,7 +351,7 @@ export function parseSerialMeterLines(rawText: string, deviceName: string): Diab
       if (!Number.isNaN(dt.getTime()) && !Number.isNaN(rawVal)) {
         const mmol =
           unitHint === 'mg/dl' || (!unitHint && rawVal > 35)
-            ? mgDlToMmol(rawVal)
+            ? mgDlToMmolExact(rawVal)
             : Math.round(rawVal * 10) / 10;
         entries.push({
           id: `usb-serial-${dt.getTime()}-${i}`,

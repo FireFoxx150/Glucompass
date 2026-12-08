@@ -106,17 +106,20 @@ describe('decodeRecord / recordsToEntries', () => {
 
   it('converts mg/dL to mmol/L and maps meal flags', () => {
     const [plain, pre, post] = recordsToEntries([rec(180), rec(108, 0x10), rec(144, 0x20)], 'GlucoRx HCT');
-    expect(plain.glucoseMmol).toBe(10);
-    expect(pre).toMatchObject({ glucoseMmol: 6, mealContext: 'pre_meal' });
-    expect(post).toMatchObject({ glucoseMmol: 8, mealContext: 'post_meal' });
+    expect(plain.glucoseMmol).toBeCloseTo(10, 1);
+    expect(Math.round((plain.glucoseMmol ?? 0) * 18.0182)).toBe(180);
+    expect(pre.glucoseMmol).toBeCloseTo(6, 1);
+    expect(pre.mealContext).toBe('pre_meal');
+    expect(post.glucoseMmol).toBeCloseTo(8, 1);
+    expect(post.mealContext).toBe('post_meal');
     expect(plain).toMatchObject({ source: 'usb_meter', deviceName: 'GlucoRx HCT' });
   });
 
   it('clamps out-of-range readings and notes them', () => {
     const [lo, hi] = recordsToEntries([rec(10), rec(650)], 'GlucoRx HCT');
-    expect(lo.glucoseMmol).toBe(1.1);
+    expect(lo.glucoseMmol).toBeCloseTo(1.1, 1);
     expect(lo.notes).toMatch(/LO/);
-    expect(hi.glucoseMmol).toBe(33.3);
+    expect(hi.glucoseMmol).toBeCloseTo(33.3, 1);
     expect(hi.notes).toMatch(/HI/);
   });
 
@@ -195,7 +198,7 @@ describe('readGlucoRxMeter', () => {
     expect(sent[1]).toEqual({ kind: 'feature', id: 0x41, data: [1] });
     expect(result.modelName).toBe('HCT');
     expect(result.recordCount).toBe(2);
-    expect(result.entries.map((e) => e.glucoseMmol)).toEqual([6, 10]);
+    expect(result.entries.map((e) => Math.round((e.glucoseMmol ?? 0) * 10) / 10)).toEqual([6, 10]);
     expect(result.entries[0].mealContext).toBe('pre_meal');
     expect(log.some((l) => l.includes('HCT'))).toBe(true);
     expect(log.some((l) => l.includes('Ignored'))).toBe(false); // nothing to ignore here

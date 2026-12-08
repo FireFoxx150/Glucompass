@@ -1,6 +1,7 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { CheckCircle2, Download, FileSpreadsheet, Upload } from 'lucide-react';
 import type { DiabetesEntry, SyncedDeviceRecord } from '../types/diabetes';
+import { formatGlucose, getUnitPrefs } from '../utils/units';
 import {
   type CsvColumnMapping,
   type ParsedCsvDocument,
@@ -27,7 +28,7 @@ export const CsvImportView: React.FC<CsvImportViewProps> = ({ onImportEntries })
   const [sourceLabel, setSourceLabel] = useState('Mobile Phone Insulin Export');
   const [doc, setDoc] = useState<ParsedCsvDocument | null>(null);
   const [mapping, setMapping] = useState<CsvColumnMapping | null>(null);
-  const [sourceUnit, setSourceUnit] = useState<'mmol/L' | 'mg/dL'>('mmol/L');
+  const [sourceUnit, setSourceUnit] = useState<'mmol/L' | 'mg/dL'>(() => getUnitPrefs().glucose);
   const [singleText, setSingleText] = useState<string | null>(null);
   const [insulinKind, setInsulinKind] = useState<InsulinKind>('bolus');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -122,7 +123,7 @@ export const CsvImportView: React.FC<CsvImportViewProps> = ({ onImportEntries })
     { key: 'ketonesCol', label: 'Blood Ketones (mmol/L)' },
     { key: 'bpSystolicCol', label: 'BP Systolic (mmHg)' },
     { key: 'bpDiastolicCol', label: 'BP Diastolic (mmHg)' },
-    { key: 'weightCol', label: 'Weight (kg)' },
+    { key: 'weightCol', label: 'Weight' },
     { key: 'tagsCol', label: 'Meal Context / DVLA Tags' },
     { key: 'notesCol', label: 'Notes / Comments' },
   ];
@@ -352,7 +353,7 @@ export const CsvImportView: React.FC<CsvImportViewProps> = ({ onImportEntries })
                 3. Normalised Preview ({previewResult.entries.length} valid records)
               </h2>
               <p className="text-xs text-slate-500">
-                {previewResult.skippedRows} empty or non-record rows skipped · All glucose values normalised to UK mmol/L
+                {previewResult.skippedRows} empty or non-record rows skipped · All glucose values are stored in mmol/L and shown in your chosen unit
               </p>
             </div>
 
@@ -371,7 +372,7 @@ export const CsvImportView: React.FC<CsvImportViewProps> = ({ onImportEntries })
               <thead>
                 <tr className="border-b border-slate-200 bg-slate-50 text-slate-500">
                   <th className="py-2 pl-3 pr-3 font-medium">UK Timestamp</th>
-                  <th className="py-2 px-3 font-medium text-right">BG (mmol/L)</th>
+                  <th className="py-2 px-3 font-medium text-right">BG ({getUnitPrefs().glucose})</th>
                   <th className="py-2 px-3 font-medium text-right">Bolus (U)</th>
                   <th className="py-2 px-3 font-medium text-right">Basal / Rate</th>
                   <th className="py-2 px-3 font-medium text-right">Carbs (g)</th>
@@ -386,7 +387,7 @@ export const CsvImportView: React.FC<CsvImportViewProps> = ({ onImportEntries })
                     </td>
                     <td className="py-2 px-3 text-right font-semibold text-slate-900">
                       {typeof entry.glucoseMmol === 'number'
-                        ? entry.glucoseMmol.toFixed(1)
+                        ? formatGlucose(entry.glucoseMmol)
                         : '—'}
                     </td>
                     <td className="py-2 px-3 text-right text-indigo-700">

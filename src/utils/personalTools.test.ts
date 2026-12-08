@@ -126,7 +126,7 @@ describe('calculateBolusSuggestion', () => {
   it('suggests no insulin and warns when glucose is below 3.9, even with carbs', () => {
     const r = calculateBolusSuggestion({ ...base, currentBgMmol: 3.5, carbsGrams: 60 });
     expect(r.suggestedRoundedUnits).toBe(0);
-    expect(r.warning).toMatch(/3\.9/);
+    expect(r.warning).toMatch(/3[.,]9/);
   });
 
   it('still suggests insulin at exactly 3.9', () => {

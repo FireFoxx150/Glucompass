@@ -1,4 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { formatGlucose, formatGlucoseRange, formatHba1c, formatWeight, glucoseUnitLabel, useUnitPrefs } from '../utils/units';
+import { HYPO_LEVEL_1_MMOL, HYPO_LEVEL_2_MMOL } from '../utils/glucoseThresholds';
 import { Download, FileJson, FileSpreadsheet, Printer } from 'lucide-react';
 import type { DiabetesEntry, PatientProfile, TargetPreset } from '../types/diabetes';
 import {
@@ -31,6 +33,7 @@ export const GpReportView: React.FC<GpReportViewProps> = ({
   windowDays,
   onChangeWindow,
 }) => {
+  const unitPrefs = useUnitPrefs();
   const [printOrientation, setPrintOrientation] = useState<'portrait' | 'landscape'>('portrait');
   const [includeTrendChart, setIncludeTrendChart] = useState(true);
   const [includeHypoTable, setIncludeHypoTable] = useState(true);
@@ -160,15 +163,15 @@ export const GpReportView: React.FC<GpReportViewProps> = ({
       `Diabetes Type,${profile.diabetesType}`,
       `Regimen,${profile.regimen}`,
       `Reporting Period,${formatDate(metrics.startDateIso)} to ${formatDate(metrics.endDateIso)}`,
-      `Mean Blood Glucose (mmol/L),${metrics.meanMmol ?? ''}`,
-      `Standard Deviation (mmol/L),${metrics.sdMmol ?? ''}`,
+      `Mean Blood Glucose (${glucoseUnitLabel()}),${metrics.meanMmol !== null ? formatGlucose(metrics.meanMmol) : ''}`,
+      `Standard Deviation (${glucoseUnitLabel()}),${metrics.sdMmol !== null ? formatGlucose(metrics.sdMmol) : ''}`,
       `Coefficient of Variation (%CV),${metrics.cvPercent ?? ''}`,
       `LBGI / HBGI,${metrics.lbgi ?? ''} / ${metrics.hbgi ?? ''}`,
       `GMI Estimated HbA1c (IFCC mmol/mol),${metrics.gmiIfccMmolMol ?? ''}`,
       `GMI Estimated HbA1c (DCCT %),${metrics.gmiDcctPercent ?? ''}`,
-      `Time in Range ${profile.targetLowMmol}-${profile.targetHighMmol} mmol/L (%),${metrics.tir.inRangePct}`,
-      `Time Below Range <${profile.targetLowMmol} mmol/L (%),${(metrics.tir.lowPct + metrics.tir.veryLowPct).toFixed(1)}`,
-      `Time Above Range >${profile.targetHighMmol} mmol/L (%),${(metrics.tir.highPct + metrics.tir.veryHighPct).toFixed(1)}`,
+      `Time in Range ${formatGlucoseRange(profile.targetLowMmol, profile.targetHighMmol, true)} (%),${metrics.tir.inRangePct}`,
+      `Time Below Range <${formatGlucose(profile.targetLowMmol, true)} (%),${(metrics.tir.lowPct + metrics.tir.veryLowPct).toFixed(1)}`,
+      `Time Above Range >${formatGlucose(profile.targetHighMmol, true)} (%),${(metrics.tir.highPct + metrics.tir.veryHighPct).toFixed(1)}`,
       `Mean Total Daily Insulin (U/day),${metrics.insulin.meanTotalDailyDose ?? ''}`,
       `Mean Basal Insulin (U/day),${metrics.insulin.meanBasalPerDay ?? ''}`,
       `Mean Bolus Insulin (U/day),${metrics.insulin.meanBolusPerDay ?? ''}`,
@@ -186,10 +189,10 @@ export const GpReportView: React.FC<GpReportViewProps> = ({
 
   const presetLabel =
     profile.targetPreset === 'nice_tight_pregnancy'
-      ? 'NICE Pregnancy / Gestational (3.5–7.8 mmol/L)'
+      ? `NICE Pregnancy / Gestational (${formatGlucoseRange(3.5, 7.8, true)})`
       : profile.targetPreset === 'nice_relaxed_frail'
-        ? 'NICE Frail / Older Adult (5.0–12.0 mmol/L)'
-        : 'NICE Adult Standard (3.9–10.0 mmol/L)';
+        ? `NICE Frail / Older Adult (${formatGlucoseRange(5.0, 12.0, true)})`
+        : `NICE Adult Standard (${formatGlucoseRange(3.9, 10.0, true)})`;
 
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
@@ -200,7 +203,7 @@ export const GpReportView: React.FC<GpReportViewProps> = ({
             UK GP &amp; Clinic Report Builder
           </h1>
           <p className="mt-0.5 text-xs text-slate-500">
-            Formatted to UK NHS &amp; NICE standards (mmol/L, IFCC mmol/mol, dates in your system format)
+            Formatted to UK NHS &amp; NICE standards (shown in {unitPrefs.glucose} and {unitPrefs.hba1c}, dates in your system format)
           </p>
         </div>
 
@@ -360,9 +363,9 @@ export const GpReportView: React.FC<GpReportViewProps> = ({
               onChange={(e) => handlePresetChange(e.target.value as TargetPreset)}
               className="mt-1 w-full rounded border border-slate-200 bg-white px-2 py-1.5 text-slate-900"
             >
-              <option value="nice_standard">NICE Adult Standard (3.9–10.0 mmol/L)</option>
-              <option value="nice_tight_pregnancy">NICE Pregnancy (3.5–7.8 mmol/L)</option>
-              <option value="nice_relaxed_frail">NICE Frail / Older Adult (5.0–12.0 mmol/L)</option>
+              <option value="nice_standard">NICE Adult Standard ({formatGlucoseRange(3.9, 10.0, true)})</option>
+              <option value="nice_tight_pregnancy">NICE Pregnancy ({formatGlucoseRange(3.5, 7.8, true)})</option>
+              <option value="nice_relaxed_frail">NICE Frail / Older Adult ({formatGlucoseRange(5.0, 12.0, true)})</option>
             </select>
           </div>
 
@@ -441,7 +444,7 @@ export const GpReportView: React.FC<GpReportViewProps> = ({
                 onChange={(e) => setIncludeHypoTable(e.target.checked)}
                 className="rounded border-slate-300"
               />
-              Include Hypoglycaemia Episode Log (&lt;{profile.targetLowMmol} mmol/L)
+              Include Hypoglycaemia Episode Log (&lt;{formatGlucose(profile.targetLowMmol, true)})
             </label>
             <label className="flex items-center gap-2 text-slate-700">
               <input
@@ -579,19 +582,19 @@ export const GpReportView: React.FC<GpReportViewProps> = ({
         <section className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 print-break-inside-avoid">
           <div className="rounded border border-slate-200 p-4">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-600">
-              01. Glycaemic Control (UK mmol/L &amp; IFCC)
+              01. Glycaemic Control ({unitPrefs.glucose} &amp; {unitPrefs.hba1c})
             </h3>
             <dl className="mt-3 space-y-2 text-xs">
               <div className="flex justify-between">
                 <dt className="text-slate-600">Mean Blood Glucose</dt>
                 <dd className="font-mono font-semibold text-slate-900">
-                  {metrics.meanMmol !== null ? `${metrics.meanMmol.toFixed(1)} mmol/L` : '—'}
+                  {metrics.meanMmol !== null ? formatGlucose(metrics.meanMmol, true) : '—'}
                 </dd>
               </div>
               <div className="flex justify-between">
                 <dt className="text-slate-600">SD / %CV (Target ≤36%)</dt>
                 <dd className="font-mono text-slate-900">
-                  {metrics.sdMmol !== null ? `${metrics.sdMmol.toFixed(1)} mmol/L` : '—'} ·{' '}
+                  {metrics.sdMmol !== null ? formatGlucose(metrics.sdMmol, true) : '—'} ·{' '}
                   {metrics.cvPercent !== null ? `${metrics.cvPercent.toFixed(1)}%` : '—'}
                 </dd>
               </div>
@@ -606,7 +609,9 @@ export const GpReportView: React.FC<GpReportViewProps> = ({
                 <dt className="font-medium text-slate-800">Estimated HbA1c (IFCC GMI)</dt>
                 <dd className="font-mono font-bold text-slate-900">
                   {metrics.gmiIfccMmolMol !== null
-                    ? `${metrics.gmiIfccMmolMol} mmol/mol (${metrics.gmiDcctPercent?.toFixed(1)}%)`
+                    ? unitPrefs.hba1c === '%'
+                      ? `${formatHba1c(metrics.gmiIfccMmolMol, metrics.gmiDcctPercent, true)} (${metrics.gmiIfccMmolMol} mmol/mol)`
+                      : `${metrics.gmiIfccMmolMol} mmol/mol (${metrics.gmiDcctPercent?.toFixed(1)}%)`
                     : '—'}
                 </dd>
               </div>
@@ -633,7 +638,7 @@ export const GpReportView: React.FC<GpReportViewProps> = ({
                 </dd>
               </div>
               <div className="flex justify-between">
-                <dt className="text-slate-600">DVLA Pre-Drive (≥5.0 mmol/L)</dt>
+                <dt className="text-slate-600">DVLA Pre-Drive (≥{formatGlucose(5.0, true)})</dt>
                 <dd className="font-mono text-slate-900">
                   {metrics.dvla.totalDriveChecks > 0
                     ? `${metrics.dvla.compliantChecks}/${metrics.dvla.totalDriveChecks} (${metrics.dvla.compliancePct}%)`
@@ -646,7 +651,7 @@ export const GpReportView: React.FC<GpReportViewProps> = ({
                   {metrics.vitals.latestBp
                     ? `${metrics.vitals.latestBp.systolic}/${metrics.vitals.latestBp.diastolic}`
                     : '—'}{' '}
-                  · {metrics.vitals.latestWeightKg !== null ? `${metrics.vitals.latestWeightKg}kg` : '—'}{' '}
+                  · {metrics.vitals.latestWeightKg !== null ? formatWeight(metrics.vitals.latestWeightKg, true) : '—'}{' '}
                   ·{' '}
                   {metrics.vitals.maxKetonesMmol !== null
                     ? `${metrics.vitals.maxKetonesMmol} mmol/L`
@@ -743,7 +748,7 @@ export const GpReportView: React.FC<GpReportViewProps> = ({
                 <tr className="border-b border-slate-200 text-slate-500">
                   <th className="py-1.5 pr-3 font-medium">Window</th>
                   <th className="py-1.5 px-2 font-medium text-right">n</th>
-                  <th className="py-1.5 px-2 font-medium text-right">Mean (mmol/L)</th>
+                  <th className="py-1.5 px-2 font-medium text-right">Mean ({unitPrefs.glucose})</th>
                   <th className="py-1.5 px-2 font-medium text-right">Min–Max</th>
                   <th className="py-1.5 px-2 font-medium text-right">In Target</th>
                   <th className="py-1.5 pl-2 font-medium text-right">Avg Bolus</th>
@@ -757,11 +762,11 @@ export const GpReportView: React.FC<GpReportViewProps> = ({
                     </td>
                     <td className="py-1.5 px-2 text-right">{slot.count}</td>
                     <td className="py-1.5 px-2 text-right font-semibold">
-                      {slot.meanMmol !== null ? slot.meanMmol.toFixed(1) : '—'}
+                      {slot.meanMmol !== null ? formatGlucose(slot.meanMmol) : '—'}
                     </td>
                     <td className="py-1.5 px-2 text-right">
                       {slot.minMmol !== null && slot.maxMmol !== null
-                        ? `${slot.minMmol.toFixed(1)}–${slot.maxMmol.toFixed(1)}`
+                        ? formatGlucoseRange(slot.minMmol, slot.maxMmol)
                         : '—'}
                     </td>
                     <td className="py-1.5 px-2 text-right">
@@ -798,7 +803,7 @@ export const GpReportView: React.FC<GpReportViewProps> = ({
                 : includeSevenDayGrid
                   ? '08.'
                   : '07.'}{' '}
-              Hypoglycaemia Log (&lt;{profile.targetLowMmol.toFixed(1)} mmol/L) —{' '}
+              Hypoglycaemia Log (&lt;{formatGlucose(profile.targetLowMmol, true)}) —{' '}
               {metrics.hypoEpisodes.length} recorded
             </h3>
             {metrics.hypoEpisodes.length === 0 ? (
@@ -822,10 +827,12 @@ export const GpReportView: React.FC<GpReportViewProps> = ({
                         {formatDateTime(ep.timestamp)}
                       </td>
                       <td className="py-1.5 px-2 text-right font-mono font-semibold text-rose-700">
-                        {ep.glucoseMmol?.toFixed(1)} mmol/L
+                        {ep.glucoseMmol !== undefined ? formatGlucose(ep.glucoseMmol, true) : '—'}
                       </td>
                       <td className="py-1.5 px-2">
-                        {(ep.glucoseMmol ?? 9) < 3.0 ? 'Level 2 (<3.0)' : 'Level 1 (3.0–3.8)'}
+                        {(ep.glucoseMmol ?? 9) < HYPO_LEVEL_2_MMOL
+                          ? `Level 2 (<${formatGlucose(HYPO_LEVEL_2_MMOL)})`
+                          : `Level 1 (${formatGlucose(HYPO_LEVEL_2_MMOL)} to <${formatGlucose(HYPO_LEVEL_1_MMOL)})`}
                       </td>
                       <td className="py-1.5 pl-2 text-slate-600">
                         {ep.notes || ep.deviceName || 'Meter reading'}

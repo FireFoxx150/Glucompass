@@ -105,10 +105,11 @@ describe('recordsToEntries', () => {
       ],
       'FreeStyle Precision Neo'
     );
-    expect(g.glucoseMmol).toBe(10);
+    expect(g.glucoseMmol).toBeCloseTo(10, 1);
+    expect(Math.round((g.glucoseMmol ?? 0) * 18.0182)).toBe(180);
     expect(k.ketonesMmol).toBe(1);
     expect(hi.notes).toMatch(/HI/);
-    expect(lo.glucoseMmol).toBe(1.1);
+    expect(lo.glucoseMmol).toBeCloseTo(1.1, 1);
     expect(kHi.ketonesMmol).toBeCloseTo(8.1);
     expect(new Set([g, k, hi, lo, kHi].map((e) => e.id)).size).toBe(5);
   });

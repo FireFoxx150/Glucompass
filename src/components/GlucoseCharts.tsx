@@ -1,4 +1,6 @@
 import React, { useMemo, useState } from 'react';
+import { formatGlucose, formatGlucoseRange, glucoseAxisTicks, glucoseUnitLabel } from '../utils/units';
+import { HYPO_LEVEL_2_MMOL, MARKED_HYPER_MMOL } from '../utils/glucoseThresholds';
 import type { AgpHourBucket, ClinicalMetrics } from '../utils/ukClinical';
 import type { DiabetesEntry, PatientProfile } from '../types/diabetes';
 import { formatDateTime, getMealContextLabel } from '../utils/ukClinical';
@@ -73,7 +75,7 @@ export const AgpModalDayChart: React.FC<AgpChartProps> = ({
   );
 
   const hoveredBucket = hoverHour !== null ? buckets[hoverHour] : null;
-  const yTicks = [0, 3.9, 7, 10, 14, 18];
+  const yTicks = glucoseAxisTicks();
 
   return (
     <div className="relative w-full">
@@ -104,7 +106,8 @@ export const AgpModalDayChart: React.FC<AgpChartProps> = ({
         {/* Horizontal gridlines */}
         {yTicks.map((tick) => {
           const y = yForMmol(tick);
-          const isTarget = tick === profile.targetLowMmol || tick === profile.targetHighMmol;
+          const isTarget =
+            Math.abs(tick - profile.targetLowMmol) < 0.05 || Math.abs(tick - profile.targetHighMmol) < 0.05;
           return (
             <g key={tick}>
               <line
@@ -122,7 +125,7 @@ export const AgpModalDayChart: React.FC<AgpChartProps> = ({
                 textAnchor="end"
                 className="fill-slate-500 font-mono text-[10px]"
               >
-                {tick}
+                {formatGlucose(tick)}
               </text>
             </g>
           );
@@ -227,12 +230,12 @@ export const AgpModalDayChart: React.FC<AgpChartProps> = ({
           </span>
           <span>Readings: {hoveredBucket.count}</span>
           <span>
-            Median: {hoveredBucket.median !== null ? `${hoveredBucket.median.toFixed(1)} mmol/L` : '—'}
+            Median: {hoveredBucket.median !== null ? formatGlucose(hoveredBucket.median, true) : '—'}
           </span>
           <span>
             IQR (25th–75th):{' '}
             {hoveredBucket.p25 !== null && hoveredBucket.p75 !== null
-              ? `${hoveredBucket.p25.toFixed(1)}–${hoveredBucket.p75.toFixed(1)}`
+              ? formatGlucoseRange(hoveredBucket.p25, hoveredBucket.p75)
               : '—'}
           </span>
         </div>
@@ -346,9 +349,10 @@ export const LongitudinalTrendChart: React.FC<LongitudinalChartProps> = ({
         />
 
         {/* Glucose Y-axis lines */}
-        {[0, 3.9, 7, 10, 14, 18].map((tick) => {
+        {glucoseAxisTicks().map((tick) => {
           const y = yForMmol(tick);
-          const isTarget = tick === profile.targetLowMmol || tick === profile.targetHighMmol;
+          const isTarget =
+            Math.abs(tick - profile.targetLowMmol) < 0.05 || Math.abs(tick - profile.targetHighMmol) < 0.05;
           return (
             <g key={tick}>
               <line
@@ -366,7 +370,7 @@ export const LongitudinalTrendChart: React.FC<LongitudinalChartProps> = ({
                 textAnchor="end"
                 className="fill-slate-500 font-mono text-[10px]"
               >
-                {tick}
+                {formatGlucose(tick)}
               </text>
             </g>
           );
@@ -497,7 +501,7 @@ export const LongitudinalTrendChart: React.FC<LongitudinalChartProps> = ({
             <span>
               BG:{' '}
               {typeof hoveredEntry.glucoseMmol === 'number'
-                ? `${hoveredEntry.glucoseMmol.toFixed(1)} mmol/L`
+                ? formatGlucose(hoveredEntry.glucoseMmol, true)
                 : '—'}
             </span>
             <span>
@@ -517,13 +521,13 @@ export const LongitudinalTrendChart: React.FC<LongitudinalChartProps> = ({
           </span>
         ) : (
           <span className="text-slate-500">
-            Combined blood glucose (mmol/L) &amp; insulin doses (U)
+            Combined blood glucose ({glucoseUnitLabel()}) &amp; insulin doses (U)
           </span>
         )}
         <div className="flex items-center gap-4 text-[11px] text-slate-500">
           <span className="inline-flex items-center gap-1.5">
             <span className="inline-block h-2 w-2 rounded-xs bg-emerald-600" />
-            In Range ({profile.targetLowMmol}–{profile.targetHighMmol})
+            In Range ({formatGlucoseRange(profile.targetLowMmol, profile.targetHighMmol)})
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span className="inline-block h-2 w-2 rounded-xs bg-indigo-600" />
@@ -546,35 +550,35 @@ export const TimeInRangeBreakdown: React.FC<{
   const { tir } = metrics;
   const rows = [
     {
-      label: 'Very High (>13.9 mmol/L)',
+      label: `Very High (>${formatGlucose(MARKED_HYPER_MMOL, true)})`,
       pct: tir.veryHighPct,
       count: tir.veryHighCount,
       target: 'Target < 5%',
       colorClass: 'bg-orange-600',
     },
     {
-      label: `High (${(profile.targetHighMmol + 0.1).toFixed(1)}–13.9 mmol/L)`,
+      label: `High (above ${formatGlucose(profile.targetHighMmol)}–${formatGlucose(MARKED_HYPER_MMOL, true)})`,
       pct: tir.highPct,
       count: tir.highCount,
       target: 'Target < 25%',
       colorClass: 'bg-amber-500',
     },
     {
-      label: `In Target (${profile.targetLowMmol.toFixed(1)}–${profile.targetHighMmol.toFixed(1)} mmol/L)`,
+      label: `In Target (${formatGlucoseRange(profile.targetLowMmol, profile.targetHighMmol, true)})`,
       pct: tir.inRangePct,
       count: tir.inRangeCount,
       target: 'Target > 70%',
       colorClass: 'bg-emerald-600',
     },
     {
-      label: `Low (3.0–${(profile.targetLowMmol - 0.1).toFixed(1)} mmol/L)`,
+      label: `Low (${formatGlucose(HYPO_LEVEL_2_MMOL)}–below ${formatGlucose(profile.targetLowMmol, true)})`,
       pct: tir.lowPct,
       count: tir.lowCount,
       target: 'Target < 4%',
       colorClass: 'bg-rose-500',
     },
     {
-      label: 'Very Low (<3.0 mmol/L)',
+      label: `Very Low (<${formatGlucose(HYPO_LEVEL_2_MMOL, true)})`,
       pct: tir.veryLowPct,
       count: tir.veryLowCount,
       target: 'Target < 1%',

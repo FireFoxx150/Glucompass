@@ -1,5 +1,6 @@
 import type { DiabetesEntry, MealContext } from '../types/diabetes';
-import { dateFieldOrder, mgDlToMmol } from './ukClinical';
+import { dateFieldOrder } from './ukClinical';
+import { LB_PER_KG, mgDlToMmolExact } from './units';
 
 export type CsvPresetId =
   | 'auto'
@@ -251,7 +252,7 @@ export function parseMobileCsvText(rawText: string): ParsedCsvDocument {
     ketonesCol: findCol(headers, ['ketones (mmol/l)', 'blood ketones', 'ketones']),
     bpSystolicCol: findCol(headers, ['bp systolic', 'systolic', 'sbp']),
     bpDiastolicCol: findCol(headers, ['bp diastolic', 'diastolic', 'dbp']),
-    weightCol: findCol(headers, ['weight (kg)', 'weight']),
+    weightCol: findCol(headers, ['weight (kg)', 'weight (lb)', 'weight']),
     activityCols: findCol(headers, ['activity (min)', 'exercise (min)', 'activity']),
     notesCol: findCol(headers, ['notes', 'note', 'comment', 'comments']),
     tagsCol: findCol(headers, ['tags', 'tag', 'meal context', 'context', 'period']),
@@ -399,7 +400,7 @@ export function convertCsvRowsToEntries(
     const glucoseMmol =
       rawGlucose !== undefined && rawGlucose > 0
         ? sourceUnit === 'mg/dL'
-          ? mgDlToMmol(rawGlucose)
+          ? mgDlToMmolExact(rawGlucose)
           : Math.round(rawGlucose * 10) / 10
         : undefined;
 
@@ -436,7 +437,12 @@ export function convertCsvRowsToEntries(
     const bpDiastolic = mapping.bpDiastolicCol
       ? parseFlexibleNumber(row[mapping.bpDiastolicCol])
       : undefined;
-    const weightKg = mapping.weightCol ? parseFlexibleNumber(row[mapping.weightCol]) : undefined;
+    const weightRaw = mapping.weightCol ? parseFlexibleNumber(row[mapping.weightCol]) : undefined;
+    // A column labelled in pounds (as Glucompass writes it when set to lb) is stored in kg.
+    const weightKg =
+      weightRaw !== undefined && /\b(lb|lbs|pounds?)\b/i.test(mapping.weightCol)
+        ? weightRaw / LB_PER_KG
+        : weightRaw;
     const activityMinutes = mapping.activityCols
       ? parseFlexibleNumber(row[mapping.activityCols])
       : undefined;
@@ -475,7 +481,7 @@ export function convertCsvRowsToEntries(
       ketonesMmol: ketonesMmol !== undefined ? Math.round(ketonesMmol * 10) / 10 : undefined,
       bpSystolic: bpSystolic !== undefined ? Math.round(bpSystolic) : undefined,
       bpDiastolic: bpDiastolic !== undefined ? Math.round(bpDiastolic) : undefined,
-      weightKg: weightKg !== undefined ? Math.round(weightKg * 10) / 10 : undefined,
+      weightKg: weightKg !== undefined ? Math.round(weightKg * 100) / 100 : undefined,
       activityMinutes: activityMinutes !== undefined ? Math.round(activityMinutes) : undefined,
       preDriveCheck: mealContext === 'driving' || undefined,
       mealContext,

@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { formatGlucose, formatWeight, glucoseUnitLabel } from '../utils/units';
 import { Download, FileSpreadsheet, Plus, Search, Trash2 } from 'lucide-react';
 import type { DiabetesEntry, EntrySource, PatientProfile } from '../types/diabetes';
 import {
@@ -135,7 +136,7 @@ export const LogbookView: React.FC<LogbookViewProps> = ({
             Structured Clinical Logbook
           </h1>
           <p className="text-xs text-slate-500 font-mono tabular-nums">
-            Showing {filtered.length} of {entries.length} total records · mmol/L
+            Showing {filtered.length} of {entries.length} total records · {glucoseUnitLabel()}
           </p>
         </div>
 
@@ -235,9 +236,9 @@ export const LogbookView: React.FC<LogbookViewProps> = ({
               className="rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700"
             >
               <option value="all">All Ranges</option>
-              <option value="hypo">Hypo (&lt;{profile.targetLowMmol})</option>
+              <option value="hypo">Hypo (&lt;{formatGlucose(profile.targetLowMmol)})</option>
               <option value="in_range">In Target</option>
-              <option value="high">High (&gt;{profile.targetHighMmol})</option>
+              <option value="high">High (&gt;{formatGlucose(profile.targetHighMmol)})</option>
               <option value="dvla">DVLA Pre-Drive Checks</option>
             </select>
 
@@ -289,7 +290,7 @@ export const LogbookView: React.FC<LogbookViewProps> = ({
                   <tr className="border-b border-slate-200 bg-slate-50 text-slate-500">
                     <th className="py-2.5 pl-4 pr-3 font-medium">Date</th>
                     <th className="py-2.5 px-3 font-medium">Time</th>
-                    <th className="py-2.5 px-3 font-medium text-right">BG (mmol/L)</th>
+                    <th className="py-2.5 px-3 font-medium text-right">BG ({glucoseUnitLabel()})</th>
                     <th className="py-2.5 px-3 font-medium">Status</th>
                     <th className="py-2.5 px-3 font-medium text-right">Bolus (U)</th>
                     <th className="py-2.5 px-3 font-medium text-right">Basal / Rate</th>
@@ -321,7 +322,7 @@ export const LogbookView: React.FC<LogbookViewProps> = ({
                       extras.push(`BP ${entry.bpSystolic}/${entry.bpDiastolic}`);
                     }
                     if (entry.weightKg !== undefined) {
-                      extras.push(`${entry.weightKg.toFixed(1)} kg`);
+                      extras.push(formatWeight(entry.weightKg, true));
                     }
                     if (entry.oralMedName) {
                       extras.push(
@@ -340,7 +341,7 @@ export const LogbookView: React.FC<LogbookViewProps> = ({
                         </td>
                         <td className="py-2.5 px-3 text-right font-mono tabular-nums font-semibold text-slate-900">
                           {typeof entry.glucoseMmol === 'number'
-                            ? `${entry.glucoseMmol.toFixed(1)}${entry.isCgm ? ' (CGM)' : ''}`
+                            ? `${formatGlucose(entry.glucoseMmol)}${entry.isCgm ? ' (CGM)' : ''}`
                             : '—'}
                         </td>
                         <td className="py-2.5 px-3 whitespace-nowrap">

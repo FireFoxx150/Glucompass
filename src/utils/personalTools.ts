@@ -1,4 +1,5 @@
 import type { DiabetesEntry, PatientProfile, SavedMeal } from '../types/diabetes';
+import { formatGlucose, formatGlucoseRange } from './units';
 import { HYPO_LEVEL_1_MMOL } from './glucoseThresholds';
 
 export const DEFAULT_SAVED_MEALS: SavedMeal[] = [
@@ -221,7 +222,7 @@ export function calculateBolusSuggestion(
   if (bg !== undefined && bg < HYPO_LEVEL_1_MMOL) {
     // Treat the hypo first; do not suggest any insulin.
     suggestedRoundedUnits = 0;
-    warning = `Current blood glucose is below ${HYPO_LEVEL_1_MMOL} mmol/L. Treat hypoglycaemia with fast-acting carbs and re-test; no bolus is suggested.`;
+    warning = `Current blood glucose is below ${formatGlucose(HYPO_LEVEL_1_MMOL, true)}. Treat hypoglycaemia with fast-acting carbs and re-test; no bolus is suggested.`;
   } else if (suggestedRoundedUnits > maxBolus) {
     suggestedRoundedUnits = maxBolus;
     warning = `Suggested dose limited to the maximum single bolus of ${maxBolus} units. Check your carbs and settings before injecting.`;
@@ -318,17 +319,17 @@ export function buildBasalTitrationSummary(
 
   let statusText = 'Log morning fasting readings and evening basal doses to evaluate basal stability.';
   if (nocturnalHypoCount > 0) {
-    statusText = `${nocturnalHypoCount} nocturnal low(s) recorded (<${profile.targetLowMmol} mmol/L). Discuss basal dose review before any increase.`;
+    statusText = `${nocturnalHypoCount} nocturnal low(s) recorded (<${formatGlucose(profile.targetLowMmol, true)}). Discuss basal dose review before any increase.`;
   } else if (threeDayFastingMean !== null) {
     if (
       threeDayFastingMean >= profile.fastingTargetLow &&
       threeDayFastingMean <= profile.fastingTargetHigh
     ) {
-      statusText = `3-day fasting mean (${threeDayFastingMean.toFixed(1)} mmol/L) is within UK target (${profile.fastingTargetLow.toFixed(1)}–${profile.fastingTargetHigh.toFixed(1)} mmol/L).`;
+      statusText = `3-day fasting mean (${formatGlucose(threeDayFastingMean, true)}) is within UK target (${formatGlucoseRange(profile.fastingTargetLow, profile.fastingTargetHigh, true)}).`;
     } else if (threeDayFastingMean > profile.fastingTargetHigh) {
-      statusText = `3-day fasting mean (${threeDayFastingMean.toFixed(1)} mmol/L) is above UK fasting target (${profile.fastingTargetHigh.toFixed(1)} mmol/L).`;
+      statusText = `3-day fasting mean (${formatGlucose(threeDayFastingMean, true)}) is above UK fasting target (${formatGlucose(profile.fastingTargetHigh, true)}).`;
     } else {
-      statusText = `3-day fasting mean (${threeDayFastingMean.toFixed(1)} mmol/L) is below UK fasting target (${profile.fastingTargetLow.toFixed(1)} mmol/L).`;
+      statusText = `3-day fasting mean (${formatGlucose(threeDayFastingMean, true)}) is below UK fasting target (${formatGlucose(profile.fastingTargetLow, true)}).`;
     }
   }
 

@@ -1,6 +1,6 @@
 # Glucompass — Clinical Glucose & Insulin Monitor
 
-A local-first blood glucose and insulin diary for UK patients and clinicians: meter sync (Bluetooth, USB, serial), CSV import from mobile apps, NICE-aligned metrics (time in range, GMI, variability), and GP report export.
+A local-first blood glucose and insulin diary for UK patients and clinicians: meter sync (Bluetooth, USB, serial), CSV import from mobile apps, NICE-aligned metrics (time in range, GMI, variability), and GP report export. Units are your choice: blood glucose in mmol/L or mg/dL, HbA1c in mmol/mol or %, weight in kg or lb, and dates and times follow your system's regional format.
 
 All data stays in your browser's storage. Nothing is sent to a server. Encrypted backups (AES-256-GCM) can be exported and restored from the app.
 

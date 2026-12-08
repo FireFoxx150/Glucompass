@@ -9,7 +9,7 @@
  * Transport-agnostic: callers supply a `HidTransport`, so the logic is testable without hardware.
  */
 import type { DiabetesEntry, MealContext } from '../types/diabetes';
-import { mgDlToMmol } from './ukClinical';
+import { mgDlToMmolExact } from './units';
 
 export const GLUCORX_USB_VENDOR_ID = 0x10c4; // Silicon Labs
 export const GLUCORX_USB_PRODUCT_ID = 0xea80; // CP2110 HID USB-to-UART bridge
@@ -200,7 +200,7 @@ export function recordsToEntries(records: GlucoRxRecord[], deviceName: string): 
       mgdl = GLUCOSE_HIGH_MGDL;
       notes = 'Meter reported HI (above 600 mg/dL / 33.3 mmol/L)';
     }
-    entries.push({ ...base, glucoseMmol: mgDlToMmol(mgdl), mealContext, notes });
+    entries.push({ ...base, glucoseMmol: mgDlToMmolExact(mgdl), mealContext, notes });
   });
   return entries;
 }

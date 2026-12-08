@@ -33,10 +33,19 @@
 
 Data lives in the browser storage of the Electron profile (`~/.config/Glucompass`). The storage keys keep their old `diabass_uk_` prefix and the backup format IDs `DIABASS_UK_LOCAL_V1` and `DIABASS_UK_ENCRYPTED_V1` on purpose, so existing data and backups still load. Do not rename them.
 
+## Units
+
+Everything is stored in mmol/L (glucose and correction factors), kg and grams. The units setting only changes what is shown, typed and exported. All conversion lives in `src/utils/units.ts`; use `formatGlucose`, `formatWeight` and `formatHba1c` to show values and `GlucoseInput` or `parseGlucoseInput` to read them, never a bare `toFixed(1)` with a hard-coded unit.
+
+- Meter drivers and the CSV importer convert mg/dL with `mgDlToMmolExact`, with no rounding, so a reading turns back into the exact number the meter showed. Duplicate checks (`entryFingerprint`) compare at 0.1 mmol/L so older rounded entries still match.
+- Typed glucose is checked against a plausible range for the chosen unit and refused if it is outside, so a mmol/L number is never read as mg/dL or the other way round. The dose calculator gives no dose until the box holds a valid value.
+- `App.tsx` keys the main content on the unit choice, so the plain formatting functions are re-run when it changes.
+- `unitsSafety.test.ts` checks that the same reading gives the same dose in either unit. Keep it passing when you touch the calculator.
+
 ## Adding a meter driver
 
 1. Write the protocol against a small transport interface (see `HidTransport` in `glucorxProtocol.ts`) so a fake meter can drive it in tests.
-2. Convert to mmol/L and clamp HI and LO readings with a note.
+2. Convert to mmol/L with `mgDlToMmolExact` and clamp HI and LO readings with a note.
 3. Add a WebHID or Web Serial wrapper, a button in `DeviceSyncView.tsx`, and an entry in `meterProtocols.ts`.
 4. For a USB HID meter, add its vendor and product ID to `build/udev/70-glucompass-meters.rules`.
 5. Mark it experimental until it has read a real meter, and credit any source in `THIRD_PARTY_NOTICES.md`.
