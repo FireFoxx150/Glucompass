@@ -53,6 +53,17 @@ Notes:
 - Supported USB meters: GlucoRx Nexus / Nexus Mini / Ultra / Go / HCT (tested on an HCT) and Abbott FreeStyle Precision Neo / Optium Neo (experimental, simulated tests only). The `.deb` installs a udev rule so your user can open them; replug the meter after installing.
 - Bluetooth meters need BlueZ running and the Bluetooth adapter switched on.
 
+### AppImage and Flatpak
+
+Each [release](https://github.com/FireFoxx150/Glucompass/releases) also has an AppImage and a Flatpak:
+
+```bash
+chmod +x Glucompass-<version>.AppImage && ./Glucompass-<version>.AppImage
+flatpak install --user Glucompass-<version>-x86_64.flatpak && flatpak run io.github.firefoxx150.glucompass
+```
+
+Neither can install the udev rule, so for a USB meter copy [`build/udev/70-glucompass-meters.rules`](build/udev/70-glucompass-meters.rules) to `/etc/udev/rules.d/`, run `sudo udevadm control --reload && sudo udevadm trigger`, and replug the meter. The Flatpak has no network access. Build them yourself with `bun run dist:appimage` and `bun run dist:flatpak`.
+
 ## Documentation
 
 - [User wiki](https://github.com/FireFoxx150/Glucompass/wiki): installing, logging, meters, imports, reports, backups and troubleshooting
