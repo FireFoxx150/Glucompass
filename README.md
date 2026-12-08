@@ -50,6 +50,7 @@ Notes:
 
 ## Documentation
 
+- [User wiki](https://github.com/FireFoxx150/Glucompass/wiki): installing, logging, meters, imports, reports, backups and troubleshooting
 - [Development guide](docs/development.md), [contributing](CONTRIBUTING.md) and [releasing](RELEASING.md)
 - [Privacy notice](PRIVACY.md), [security policy](SECURITY.md) and [code of conduct](CODE_OF_CONDUCT.md)
 - `man glucompass` after installing the `.deb`
