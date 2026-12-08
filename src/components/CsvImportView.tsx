@@ -255,7 +255,7 @@ export const CsvImportView: React.FC<CsvImportViewProps> = ({ onImportEntries })
                   <option value="basal">Long-acting (basal)</option>
                 </select>
                 <p className="mt-1 text-[11px] text-slate-500">
-                  Rapid-acting doses count towards insulin on board; long-acting ones do not.
+                  Choose which kind of insulin these single-column doses are recorded as.
                 </p>
               </div>
               <div>

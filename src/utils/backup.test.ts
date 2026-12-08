@@ -67,11 +67,16 @@ describe('validateWorkspaces', () => {
     expect(() => validateWorkspaces(dup)).toThrow(/duplicates/);
   });
 
-  it('rejects an invalid dose-calculator setting', () => {
+  it('drops dose-calculator settings saved by older versions', () => {
     const data = clone(makeTestWorkspaces());
-    (data[0].profile as unknown as Record<string, unknown>).icrGramsPerUnit = 'ten';
-    expect(() => validateWorkspaces(data)).toThrow(/icrGramsPerUnit/);
+    Object.assign(data[0].profile, { icrGramsPerUnit: 10, isfMmolPerUnit: 2.5, diaHours: 4, targetBgMmol: 6 });
+    const [loaded] = validateWorkspaces(data);
+    expect(loaded.profile).not.toHaveProperty('icrGramsPerUnit');
+    expect(loaded.profile).not.toHaveProperty('isfMmolPerUnit');
+    expect(loaded.profile).not.toHaveProperty('diaHours');
+    expect(loaded.profile).not.toHaveProperty('targetBgMmol');
   });
+
 });
 
 describe('backup round trip', () => {

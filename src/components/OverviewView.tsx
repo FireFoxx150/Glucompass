@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { formatGlucose, formatGlucoseRange, formatHba1c, formatNumber, formatSensitivity, formatWeight, glucoseUnitLabel } from '../utils/units';
+import { formatGlucose, formatGlucoseRange, formatHba1c, formatNumber, formatWeight, glucoseUnitLabel } from '../utils/units';
 import {
   Accessibility,
   Download,
@@ -189,7 +189,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             Getting started
           </h2>
           <p className="mt-1 text-xs text-slate-600">
-            Your logbook is empty. Everything stays on this computer. Three steps to get going:
+            Your logbook is empty. Everything stays on this computer. Two ways to get going:
           </p>
           <div className="mt-4 rounded-md border border-slate-200 bg-white p-4">
             <p className="text-xs font-semibold text-slate-900">Choose your units</p>
@@ -209,23 +209,9 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               </button>
             )}
           </div>
-          <ol className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3">
+          <ol className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
             <li className="rounded-md border border-slate-200 bg-white p-4">
-              <p className="text-xs font-semibold text-slate-900">1. Set your insulin ratios</p>
-              <p className="mt-1 text-xs text-slate-600">
-                The dose calculator will not suggest a dose until your carb ratio (ICR) and correction factor (ISF) are
-                set. Ask your diabetes team if you are unsure.
-              </p>
-              <button
-                type="button"
-                onClick={() => onNavigate('devices')}
-                className="mt-3 rounded-md border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
-              >
-                Open therapy ratios
-              </button>
-            </li>
-            <li className="rounded-md border border-slate-200 bg-white p-4">
-              <p className="text-xs font-semibold text-slate-900">2. Bring in your readings</p>
+              <p className="text-xs font-semibold text-slate-900">1. Bring in your readings</p>
               <p className="mt-1 text-xs text-slate-600">
                 Read a USB meter directly, or import a CSV export from your phone app.
               </p>
@@ -247,7 +233,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               </div>
             </li>
             <li className="rounded-md border border-slate-200 bg-white p-4">
-              <p className="text-xs font-semibold text-slate-900">3. Or log a reading by hand</p>
+              <p className="text-xs font-semibold text-slate-900">2. Or log a reading by hand</p>
               <p className="mt-1 text-xs text-slate-600">
                 Use <strong>Add Entry</strong> at the top right for a glucose reading, insulin dose, carbs or ketones.
               </p>
@@ -410,7 +396,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
 
         <div className="rounded-lg border border-slate-200 bg-white px-4 py-3">
           <div className="text-[11px] font-medium text-slate-500">
-            Blood Ketones &amp; Ratios
+            Blood Ketones
           </div>
           <div className="mt-1 font-mono text-sm font-semibold tabular-nums text-slate-900">
             Peak Ketones:{' '}
@@ -418,21 +404,13 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               ? `${metrics.vitals.maxKetonesMmol.toFixed(1)} mmol/L`
               : 'None'}
           </div>
-          <div className="mt-0.5 text-[11px] text-slate-500 font-mono">
-            ICR {profile.icrGramsPerUnit ? `1:${profile.icrGramsPerUnit}g` : '—'} · ISF{' '}
-            {profile.isfMmolPerUnit ? `1:${formatSensitivity(profile.isfMmolPerUnit)} ${glucoseUnitLabel()}` : '—'}
-          </div>
         </div>
       </div>
 
-      {/* Personal Diabetes Toolkit: Bolus & IOB, Meal Library, Basal Titration & Timers */}
+      {/* Personal toolkit: Meal Library & re-test Timers */}
       <PersonalToolsPanel
-        entries={entries}
-        profile={profile}
         savedMeals={savedMeals}
         reminders={reminders}
-        onUpdateProfile={onUpdateProfile}
-        onAddEntry={onAddEntry}
         onSaveMeal={onSaveMeal}
         onDeleteMeal={onDeleteMeal}
         onStartReminder={onStartReminder}

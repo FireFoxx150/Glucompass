@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import { formatGlucose, fromDisplayWeight, glucoseUnitLabel, parseGlucoseInput, toDisplayWeight, weightUnitLabel } from '../utils/units';
 import { X } from 'lucide-react';
 import type {
@@ -8,16 +8,10 @@ import type {
   PatientProfile,
   SavedMeal,
 } from '../types/diabetes';
-import {
-  BOLUS_DISCLAIMER,
-  calculateActiveIob,
-  calculateBolusSuggestion,
-} from '../utils/personalTools';
 import { HYPO_LEVEL_1_MMOL } from '../utils/glucoseThresholds';
 
 interface AddEntryModalProps {
   profile: PatientProfile;
-  entries: DiabetesEntry[];
   savedMeals: SavedMeal[];
   onClose: () => void;
   onSave: (entry: DiabetesEntry) => void;
@@ -30,7 +24,6 @@ interface AddEntryModalProps {
 
 export const AddEntryModal: React.FC<AddEntryModalProps> = ({
   profile,
-  entries,
   savedMeals,
   onClose,
   onSave,
@@ -67,30 +60,6 @@ export const AddEntryModal: React.FC<AddEntryModalProps> = ({
 
   const [notes, setNotes] = useState('');
   const [error, setError] = useState<string | null>(null);
-
-  const iobSummary = useMemo(
-    () => calculateActiveIob(entries, profile.diaHours ?? 4.0),
-    [entries, profile.diaHours]
-  );
-
-  const bolusPreview = useMemo(() => {
-    const parsedBg = glucose.trim() ? parseGlucoseInput(glucose) : null;
-    const gNum = parsedBg && 'mmol' in parsedBg ? parsedBg.mmol : undefined;
-    const carbNum = carbs ? parseInt(carbs, 10) : 0;
-    const hasBg = gNum !== undefined;
-    const hasCarbs = !Number.isNaN(carbNum) && carbNum > 0;
-    if (!hasBg && !hasCarbs) return null;
-
-    return calculateBolusSuggestion({
-      currentBgMmol: hasBg ? gNum : undefined,
-      carbsGrams: hasCarbs ? carbNum : 0,
-      icrGramsPerUnit: profile.icrGramsPerUnit,
-      isfMmolPerUnit: profile.isfMmolPerUnit,
-      targetBgMmol: profile.targetBgMmol ?? 6.0,
-      activeIobUnits: iobSummary.totalIobUnits,
-      activityReductionPct: 0,
-    });
-  }, [glucose, carbs, profile, iobSummary.totalIobUnits]);
 
   const handleSelectMeal = (mealId: string) => {
     setSelectedMealId(mealId);
@@ -331,32 +300,6 @@ export const AddEntryModal: React.FC<AddEntryModalProps> = ({
               />
             </div>
           </div>
-
-          {bolusPreview && (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded border border-slate-200 bg-slate-50 px-3 py-2 text-xs">
-              <div className="font-mono text-slate-700">
-                Bolus Ref: <strong>{bolusPreview.suggestedRoundedUnits.toFixed(1)}U</strong>{' '}
-                <span className="font-sans text-slate-500">
-                  (IOB −{iobSummary.totalIobUnits.toFixed(1)}U)
-                </span>
-              </div>
-              {bolusPreview.suggestedRoundedUnits > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setBolus(bolusPreview.suggestedRoundedUnits.toFixed(1))}
-                  className="rounded border border-sky-200 bg-white px-2.5 py-1 text-[11px] font-medium text-sky-700 hover:bg-sky-50"
-                >
-                  Apply {bolusPreview.suggestedRoundedUnits.toFixed(1)}U
-                </button>
-              )}
-              {bolusPreview.warning && (
-                <div className="w-full rounded border border-rose-200 bg-rose-50 p-2 text-[11px] text-rose-800">
-                  {bolusPreview.warning}
-                </div>
-              )}
-              <p className="w-full text-[10px] text-slate-500">{BOLUS_DISCLAIMER}</p>
-            </div>
-          )}
 
           <div className="border-t border-slate-100 pt-2">
             <button

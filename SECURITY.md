@@ -17,7 +17,7 @@ Include the Glucompass version, what you did, what you expected, and what happen
 
 - Anything that could expose or corrupt stored health data: backup encryption and restore, local storage handling, CSV and Excel import and export.
 - The desktop app: the Electron shell, its content security policy, and the USB, serial and Bluetooth device access.
-- Anything that could make the dose calculator or insulin-on-board figures show a wrong value. Please report these even if they are not security issues in the usual sense.
+- Anything that could make a reading, unit conversion or summary figure show a wrong value, such as a mg/dL value read as mmol/L. Please report these even if they are not security issues in the usual sense.
 
 ## Good to know
 

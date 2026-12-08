@@ -6,7 +6,7 @@ All data stays on your computer. Nothing is sent to a server: the desktop app re
 
 What the lock does not cover: someone who can run code as you while the app is open, or a keylogger. Old plain copies of your data may linger in the browser storage's database files until they are overwritten, so full-disk encryption is still recommended.
 
-> **Not a medical device.** The bolus calculator and insulin-on-board figures are a guide only. Check every dose against your clinician's advice before injecting.
+> **A diary and reporting tool, not a medical device.** Glucompass records and summarises your readings and doses. It does not calculate, suggest or recommend insulin doses, and nothing in it replaces advice from your diabetes team.
 
 ## Screenshots
 

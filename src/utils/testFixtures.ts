@@ -16,7 +16,7 @@ function entries(prefix: string, values: number[]): DiabetesEntry[] {
 export function makeTestWorkspaces(): PatientWorkspace[] {
   return [
     {
-      profile: { ...createDefaultProfile(), id: 'patient-a', icrGramsPerUnit: 10, isfMmolPerUnit: 2.5 },
+      profile: { ...createDefaultProfile(), id: 'patient-a' },
       entries: entries('a', [5.6, 7.8, 9.1]),
       syncedDevices: [],
       savedMeals: [],

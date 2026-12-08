@@ -95,10 +95,6 @@ export interface PatientProfile {
   regimen: 'MDI Basal-Bolus' | 'Insulin Pump (CSII)' | 'Mixed Insulin' | 'Basal + Oral';
   rapidInsulin: string;
   basalInsulin: string;
-  icrGramsPerUnit?: number; // Carbohydrate-to-Insulin Ratio (g per 1U)
-  isfMmolPerUnit?: number; // Insulin Sensitivity Factor (mmol/L drop per 1U)
-  diaHours?: number; // Duration of Insulin Action (hours, typically 3.5-5.0)
-  targetBgMmol?: number; // Bolus calculator target glucose (mmol/L)
   pumpBasalSchedule?: BasalSegment[];
   targetPreset: TargetPreset;
   targetLowMmol: number;

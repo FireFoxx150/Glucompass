@@ -1,6 +1,4 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { GlucoseInput } from './GlucoseInput';
-import { glucoseUnitLabel } from '../utils/units';
 import { Bluetooth, CheckCircle2, FileUp, Terminal, Usb } from 'lucide-react';
 import type {
   BasalSegment,
@@ -454,41 +452,8 @@ export const DeviceSyncView: React.FC<DeviceSyncViewProps> = ({
         <section className="rounded-lg border border-slate-200 bg-white p-5 lg:col-span-12 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-base font-semibold text-slate-900">
-              Therapy Ratios &amp; Pump Basal Profile
+              Pump Basal Profile
             </h2>
-            <div className="flex items-center gap-3 text-xs">
-              <label className="inline-flex items-center gap-1.5 text-slate-600">
-                ICR (1U:g)
-                <input
-                  type="number"
-                  step="1"
-                  value={profile.icrGramsPerUnit ?? ''}
-                  placeholder="Not set"
-                  onChange={(e) =>
-                    onUpdateProfile({
-                      ...profile,
-                      icrGramsPerUnit: Number(e.target.value) || undefined,
-                    })
-                  }
-                  className="w-14 rounded border border-slate-200 px-1.5 py-1 font-mono text-slate-900"
-                />
-              </label>
-              <label className="inline-flex items-center gap-1.5 text-slate-600">
-                ISF ({glucoseUnitLabel()})
-                <span className="w-16">
-                  <GlucoseInput
-                    ariaLabel={`Correction factor, ${glucoseUnitLabel()} per unit`}
-                    mode="perUnit"
-                    valueMmol={profile.isfMmolPerUnit}
-                    minMmol={0.2}
-                    maxMmol={25}
-                    placeholder="Not set"
-                    onChangeMmol={(v) => onUpdateProfile({ ...profile, isfMmolPerUnit: v })}
-                    className="w-full rounded border border-slate-200 px-1.5 py-1 font-mono text-slate-900"
-                  />
-                </span>
-              </label>
-            </div>
           </div>
 
           <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">

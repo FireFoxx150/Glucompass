@@ -4,7 +4,6 @@ import {
   formatGlucose,
   formatGlucoseRange,
   formatHba1c,
-  formatSensitivity,
   formatWeight,
   fromDisplayGlucose,
   mgDlToMmolExact,
@@ -85,14 +84,6 @@ describe('typed glucose', () => {
   it('rejects blanks and text', () => {
     expect(parseGlucoseInput('')).toHaveProperty('error');
     expect(parseGlucoseInput('abc')).toHaveProperty('error');
-  });
-});
-
-describe('correction factor', () => {
-  it('converts per-unit sensitivity', () => {
-    expect(formatSensitivity(2.5)).toBe('2.5');
-    setUnitPrefs({ glucose: 'mg/dL' });
-    expect(formatSensitivity(2.5)).toBe('45');
   });
 });
 

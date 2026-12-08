@@ -21,12 +21,8 @@ const REQUIRED_NUMERIC_PROFILE_FIELDS = [
   'fastingTargetHigh',
 ] as const;
 
-const OPTIONAL_NUMERIC_PROFILE_FIELDS = [
-  'icrGramsPerUnit',
-  'isfMmolPerUnit',
-  'diaHours',
-  'targetBgMmol',
-] as const;
+/** Dose-calculation settings from older versions. They are dropped when data is loaded. */
+const REMOVED_PROFILE_FIELDS = ['icrGramsPerUnit', 'isfMmolPerUnit', 'diaHours', 'targetBgMmol'] as const;
 
 type Rec = Record<string, unknown>;
 
@@ -66,11 +62,6 @@ export function validateWorkspaces(input: unknown): PatientWorkspace[] {
     for (const f of REQUIRED_NUMERIC_PROFILE_FIELDS) {
       if (!isFiniteNumber(profile[f])) throw new Error(`${where} profile has invalid ${f}.`);
     }
-    for (const f of OPTIONAL_NUMERIC_PROFILE_FIELDS) {
-      if (profile[f] !== undefined && !isFiniteNumber(profile[f])) {
-        throw new Error(`${where} profile has invalid ${f}.`);
-      }
-    }
 
     if (!Array.isArray(raw.entries)) throw new Error(`${where} has no entries list.`);
     raw.entries.forEach((e: unknown, ei: number) => {
@@ -99,6 +90,8 @@ export function validateWorkspaces(input: unknown): PatientWorkspace[] {
       }
     }
 
-    return { ...raw, syncedDevices: raw.syncedDevices ?? [] } as unknown as PatientWorkspace;
+    const cleanProfile: Rec = { ...profile };
+    for (const f of REMOVED_PROFILE_FIELDS) delete cleanProfile[f];
+    return { ...raw, profile: cleanProfile, syncedDevices: raw.syncedDevices ?? [] } as unknown as PatientWorkspace;
   });
 }

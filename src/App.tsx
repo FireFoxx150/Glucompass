@@ -654,7 +654,6 @@ function AppMain({ unlocked, onLock }: { unlocked: PatientWorkspace[] | null; on
       {showAddModal && (
         <AddEntryModal
           profile={activeWorkspace.profile}
-          entries={activeWorkspace.entries}
           savedMeals={savedMeals}
           onClose={() => setShowAddModal(false)}
           onSave={handleAddEntry}

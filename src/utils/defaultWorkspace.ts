@@ -15,8 +15,6 @@ export function createDefaultProfile(): PatientProfile {
     regimen: 'MDI Basal-Bolus',
     rapidInsulin: '',
     basalInsulin: '',
-    diaHours: 4.0,
-    targetBgMmol: 6.0,
     targetPreset: 'nice_standard',
     targetLowMmol: 3.9,
     targetHighMmol: 10.0,

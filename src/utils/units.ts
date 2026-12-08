@@ -161,13 +161,6 @@ export function parseGlucoseInput(text: string): { mmol: number } | { error: str
   return { mmol: fromDisplayGlucose(value) };
 }
 
-/** Correction factor: stored as mmol/L per unit of insulin, shown per the glucose unit. */
-export function formatSensitivity(mmolPerUnit: number): string {
-  return prefs.glucose === 'mg/dL'
-    ? formatNumber(Math.round(mmolToMgDlExact(mmolPerUnit)), 0)
-    : formatNumber(Math.round(mmolPerUnit * 100) / 100, mmolPerUnit % 1 === 0 ? 0 : 1);
-}
-
 // ---------- HbA1c and weight ----------
 
 export function hba1cUnitLabel(): Hba1cUnit {
