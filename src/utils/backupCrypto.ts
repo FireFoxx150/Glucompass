@@ -23,7 +23,7 @@ export interface PlainBackupEnvelope {
   workspaces: PatientWorkspace[];
 }
 
-function bytesToBase64(bytes: Uint8Array): string {
+export function bytesToBase64(bytes: Uint8Array): string {
   let binary = '';
   const chunk = 0x8000;
   for (let i = 0; i < bytes.length; i += chunk) {
@@ -32,7 +32,7 @@ function bytesToBase64(bytes: Uint8Array): string {
   return btoa(binary);
 }
 
-function base64ToBytes(b64: string): Uint8Array {
+export function base64ToBytes(b64: string): Uint8Array {
   const binary = atob(b64);
   const bytes = new Uint8Array(binary.length);
   for (let i = 0; i < binary.length; i++) {
@@ -41,13 +41,13 @@ function base64ToBytes(b64: string): Uint8Array {
   return bytes;
 }
 
-function toExactArrayBuffer(u8: Uint8Array): ArrayBuffer {
+export function toExactArrayBuffer(u8: Uint8Array): ArrayBuffer {
   const copy = new Uint8Array(u8.byteLength);
   copy.set(u8);
   return copy.buffer;
 }
 
-async function deriveAesKey(passphrase: string, salt: Uint8Array, iterations: number) {
+export async function deriveAesKey(passphrase: string, salt: Uint8Array, iterations: number) {
   const encoder = new TextEncoder();
   const keyMaterial = await crypto.subtle.importKey(
     'raw',

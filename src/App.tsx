@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { Accessibility, Bell, Moon, Plus, Sun } from 'lucide-react';
 import type {
   ActiveReminder,
@@ -34,9 +34,14 @@ import { BackupAndPatientsModal } from './components/GlucompassViews';
 import { AccessibilityModal } from './components/AccessibilityModal';
 import { useUnitPrefs } from './utils/units';
 import { entryFingerprint } from './utils/entryFingerprint';
+import { WORKSPACES_KEY, isLockEnabled, isUnlocked, lockNow, saveEncrypted } from './utils/secureStore';
+import { LockScreen } from './components/LockScreen';
+
+/** Minutes without any activity before a locked-capable app locks itself again. */
+const IDLE_LOCK_MINUTES = 15;
 
 const STORAGE_KEYS = {
-  workspaces: 'diabass_uk_workspaces_v2',
+  workspaces: WORKSPACES_KEY,
   activeId: 'diabass_uk_active_patient_v2',
   legacyEntries: 'diabass_uk_entries_v1',
   legacyProfile: 'diabass_uk_profile_v1',
@@ -49,7 +54,8 @@ interface InitialLoad {
   problem?: string;
 }
 
-function loadInitialWorkspaces(): InitialLoad {
+function loadInitialWorkspaces(unlocked: PatientWorkspace[] | null): InitialLoad {
+  if (unlocked) return { workspaces: unlocked };
   let raw: string | null = null;
   try {
     raw = localStorage.getItem(STORAGE_KEYS.workspaces);
@@ -101,7 +107,34 @@ function loadInitialWorkspaces(): InitialLoad {
   }
 }
 
+/** Shows the lock screen when the saved data is encrypted, then the app once it is opened. */
 export default function App() {
+  const [opened, setOpened] = useState<PatientWorkspace[] | null>(null);
+  const [version, bump] = useReducer((n: number) => n + 1, 0);
+  if (isLockEnabled() && !isUnlocked()) {
+    return (
+      <LockScreen
+        onUnlocked={(ws) => {
+          setOpened(ws);
+          bump();
+        }}
+      />
+    );
+  }
+  return (
+    <AppMain
+      key={version}
+      unlocked={opened}
+      onLock={() => {
+        lockNow();
+        setOpened(null);
+        bump();
+      }}
+    />
+  );
+}
+
+function AppMain({ unlocked, onLock }: { unlocked: PatientWorkspace[] | null; onLock: () => void }) {
   const unitPrefs = useUnitPrefs();
   const [activeView, setActiveView] = useState<AppView>('overview');
   const [windowDays, setWindowDays] = useState<number | 'all'>(30);
@@ -114,9 +147,11 @@ export default function App() {
   );
   const [nowMs, setNowMs] = useState(() => Date.now());
 
-  const [initialLoad] = useState(loadInitialWorkspaces);
+  const [initialLoad] = useState(() => loadInitialWorkspaces(unlocked));
   const [workspaces, setWorkspaces] = useState<PatientWorkspace[]>(initialLoad.workspaces);
   const [saveFailed, setSaveFailed] = useState(false);
+  const writeQueue = useRef<Promise<unknown>>(Promise.resolve());
+  const [lockVersion, bumpLock] = useReducer((n: number) => n + 1, 0);
   const [storageProblem, setStorageProblem] = useState<string | null>(initialLoad.problem ?? null);
   const [activePatientId, setActivePatientId] = useState<string>(() => {
     try {
@@ -164,13 +199,37 @@ export default function App() {
   }, [reminders.length]);
 
   useEffect(() => {
+    if (isUnlocked()) {
+      // Lock is on: saves are queued so they reach storage in order, always encrypted.
+      writeQueue.current = writeQueue.current
+        .then(() => saveEncrypted(workspaces))
+        .then(() => setSaveFailed(false))
+        .catch(() => setSaveFailed(true));
+      return;
+    }
     try {
       localStorage.setItem(STORAGE_KEYS.workspaces, JSON.stringify(workspaces));
       setSaveFailed(false);
     } catch {
       setSaveFailed(true);
     }
-  }, [workspaces]);
+  }, [workspaces, lockVersion]);
+
+  // With the lock on, lock again after a quiet spell.
+  useEffect(() => {
+    if (!isLockEnabled()) return;
+    let timer = window.setTimeout(onLock, IDLE_LOCK_MINUTES * 60_000);
+    const reset = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(onLock, IDLE_LOCK_MINUTES * 60_000);
+    };
+    const events = ['pointerdown', 'keydown', 'wheel'] as const;
+    events.forEach((e) => window.addEventListener(e, reset, { passive: true }));
+    return () => {
+      window.clearTimeout(timer);
+      events.forEach((e) => window.removeEventListener(e, reset));
+    };
+  }, [onLock, workspaces.length, lockVersion]);
 
   useEffect(() => {
     try {
@@ -611,6 +670,8 @@ export default function App() {
           onCreatePatient={handleCreatePatient}
           onDeletePatient={handleDeletePatient}
           onRestoreWorkspaces={handleRestoreWorkspaces}
+          onLock={onLock}
+          onLockChanged={bumpLock}
           onClose={() => setShowProModal(false)}
         />
       )}

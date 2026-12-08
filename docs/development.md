@@ -33,6 +33,11 @@
 
 Data lives in the browser storage of the Electron profile (`~/.config/Glucompass`). The storage keys keep their old `diabass_uk_` prefix and the backup format IDs `DIABASS_UK_LOCAL_V1` and `DIABASS_UK_ENCRYPTED_V1` on purpose, so existing data and backups still load. Do not rename them.
 
+## Privacy and the app lock
+
+- `electron/netPolicy.cjs` cancels every request that is not `app://glucompass`, `blob:`, `data:` or a file inside `dist/`, on top of the CSP. A new feature that needs the network must not be added without changing this on purpose. `netPolicy.test.ts` covers it.
+- `src/utils/secureStore.ts` is the optional app lock. When on, the workspaces key holds a `GLUCOMPASS_LOCKED_V1` envelope (PBKDF2-SHA256 600,000 rounds, AES-256-GCM, fresh IV per save); the key lives in memory only. `App.tsx` shows `LockScreen` until it is unlocked, writes saves through `saveEncrypted`, and locks after 15 minutes idle. While locked-capable, the pre-restore snapshot is kept in memory, never in storage. Do not add another place that writes health data to storage in plain form.
+
 ## Units
 
 Everything is stored in mmol/L (glucose and correction factors), kg and grams. The units setting only changes what is shown, typed and exported. All conversion lives in `src/utils/units.ts`; use `formatGlucose`, `formatWeight` and `formatHba1c` to show values and `GlucoseInput` or `parseGlucoseInput` to read them, never a bare `toFixed(1)` with a hard-coded unit.

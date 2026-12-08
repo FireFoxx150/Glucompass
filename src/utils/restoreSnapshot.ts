@@ -1,7 +1,10 @@
 import type { PatientWorkspace } from '../types/diabetes';
 import { validateWorkspaces } from './workspaceValidation';
+import { isUnlocked } from './secureStore';
 
 const SNAPSHOT_KEY = 'diabass_uk_pre_restore_snapshot_v1';
+
+let memorySnapshot: RestoreSnapshot | null = null;
 
 export interface RestoreSnapshot {
   savedAt: string;
@@ -14,8 +17,13 @@ export interface RestoreSnapshot {
  * should not go ahead with the restore in that case.
  */
 export function saveRestoreSnapshot(workspaces: PatientWorkspace[]): boolean {
+  const snapshot: RestoreSnapshot = { savedAt: new Date().toISOString(), workspaces };
+  if (isUnlocked()) {
+    // With the app lock on, a plain copy must not reach storage: keep it in memory for this session.
+    memorySnapshot = snapshot;
+    return true;
+  }
   try {
-    const snapshot: RestoreSnapshot = { savedAt: new Date().toISOString(), workspaces };
     localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(snapshot));
     return true;
   } catch {
@@ -25,6 +33,7 @@ export function saveRestoreSnapshot(workspaces: PatientWorkspace[]): boolean {
 
 /** The saved pre-restore copy, or null if there is none or it is unreadable. */
 export function loadRestoreSnapshot(): RestoreSnapshot | null {
+  if (isUnlocked()) return memorySnapshot;
   try {
     const raw = localStorage.getItem(SNAPSHOT_KEY);
     if (!raw) return null;
@@ -37,6 +46,7 @@ export function loadRestoreSnapshot(): RestoreSnapshot | null {
 }
 
 export function clearRestoreSnapshot(): void {
+  memorySnapshot = null;
   try {
     localStorage.removeItem(SNAPSHOT_KEY);
   } catch {

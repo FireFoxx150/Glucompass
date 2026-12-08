@@ -3,6 +3,7 @@
 const { app, BrowserWindow, dialog, net, protocol, session, shell } = require('electron');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
+const { blockOutsideNetwork } = require('./netPolicy.cjs');
 
 const SCHEME = 'app';
 const HOST = 'glucompass';
@@ -211,7 +212,11 @@ app.whenReady().then(() => {
     return net.fetch(pathToFileURL(file).toString());
   });
 
-  // No network access is needed: lock the page down to its own origin.
+  // No network access is needed. Refuse every request that is not the app's own, as well as the CSP below.
+  blockOutsideNetwork(session.defaultSession, (url) => {
+    console.warn('Blocked a network request:', new URL(url).origin);
+  }, DIST_DIR);
+
   session.defaultSession.webRequest.onHeadersReceived((details, callback) => {
     callback({
       responseHeaders: {

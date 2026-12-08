@@ -1,4 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
+import { AppLockPanel } from './AppLockPanel';
 import { formatGlucose, formatGlucoseRange, formatWeight, weightUnitLabel } from '../utils/units';
 import { Download, Lock, Plus, ShieldCheck, Trash2, Upload, UserCheck, X } from 'lucide-react';
 import type { DiabetesEntry, PatientProfile, PatientWorkspace } from '../types/diabetes';
@@ -264,6 +265,8 @@ interface BackupAndPatientsModalProps {
   onCreatePatient: (profile: PatientProfile) => void;
   onDeletePatient: (id: string) => void;
   onRestoreWorkspaces: (next: PatientWorkspace[]) => void;
+  onLock: () => void;
+  onLockChanged: () => void;
   onClose: () => void;
 }
 
@@ -274,6 +277,8 @@ export const BackupAndPatientsModal: React.FC<BackupAndPatientsModalProps> = ({
   onCreatePatient,
   onDeletePatient,
   onRestoreWorkspaces,
+  onLock,
+  onLockChanged,
   onClose,
 }) => {
   const [newName, setNewName] = useState('');
@@ -632,6 +637,8 @@ export const BackupAndPatientsModal: React.FC<BackupAndPatientsModalProps> = ({
             </div>
           </form>
         </div>
+
+        <AppLockPanel workspaces={workspaces} onLock={onLock} onChanged={onLockChanged} />
 
         {/* Local Encrypted Backup & Restore */}
         <div className="mt-6 space-y-3 border-t border-slate-200 pt-4 text-xs">
