@@ -92,8 +92,14 @@ describe('app lock', () => {
     expect(store.getItem(WORKSPACES_KEY)).toContain('Zebediah');
     await enableLock(data, PASS, store);
     lockNow();
+    store.setItem('glucompass_units_v1', '{}');
+    store.setItem('diabass_uk_a11y_prefs_v1', '{}');
+    store.setItem('unrelated_key', 'keep');
+    store.setItem(`${WORKSPACES_KEY}_corrupt_5`, 'old');
     eraseAllData(store);
     expect(store.getItem(WORKSPACES_KEY)).toBeNull();
+    expect(store.length).toBe(1);
+    expect(store.getItem('unrelated_key')).toBe('keep');
     expect(isLockEnabled(store)).toBe(false);
   });
 });

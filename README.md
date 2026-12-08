@@ -51,7 +51,7 @@ Notes:
 ## Documentation
 
 - [Development guide](docs/development.md), [contributing](CONTRIBUTING.md) and [releasing](RELEASING.md)
-- [Security policy](SECURITY.md) and [code of conduct](CODE_OF_CONDUCT.md)
+- [Privacy notice](PRIVACY.md), [security policy](SECURITY.md) and [code of conduct](CODE_OF_CONDUCT.md)
 - `man glucompass` after installing the `.deb`
 
 ## Licence

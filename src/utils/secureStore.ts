@@ -182,9 +182,17 @@ export function disableLock(workspaces: PatientWorkspace[], store: Store = defau
   session = null;
 }
 
-/** Erases the saved data on this device. Used when the passphrase is forgotten. */
+/**
+ * Erases everything Glucompass keeps in this storage: workspaces, recovery copies, unit and display
+ * choices. Used by "Erase all data" and when the passphrase is forgotten. The caller should reload the
+ * page afterwards so nothing stays in memory.
+ */
 export function eraseAllData(store: Store = defaultStore()): void {
-  store.removeItem(WORKSPACES_KEY);
-  removePlaintextLeftovers(store);
+  const doomed: string[] = [];
+  for (let i = 0; i < store.length; i++) {
+    const k = store.key(i);
+    if (k && (k.startsWith('diabass_uk_') || k.startsWith('glucompass_'))) doomed.push(k);
+  }
+  doomed.forEach((k) => store.removeItem(k));
   session = null;
 }

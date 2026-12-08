@@ -1,5 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { AppLockPanel } from './AppLockPanel';
+import { PrivacyPanel } from './PrivacyPanel';
 import { formatGlucose, formatGlucoseRange, formatWeight, weightUnitLabel } from '../utils/units';
 import { Download, Lock, Plus, ShieldCheck, Trash2, Upload, UserCheck, X } from 'lucide-react';
 import type { DiabetesEntry, PatientProfile, PatientWorkspace } from '../types/diabetes';
@@ -639,6 +640,8 @@ export const BackupAndPatientsModal: React.FC<BackupAndPatientsModalProps> = ({
         </div>
 
         <AppLockPanel workspaces={workspaces} onLock={onLock} onChanged={onLockChanged} />
+
+        <PrivacyPanel />
 
         {/* Local Encrypted Backup & Restore */}
         <div className="mt-6 space-y-3 border-t border-slate-200 pt-4 text-xs">

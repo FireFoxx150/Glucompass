@@ -189,7 +189,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             Getting started
           </h2>
           <p className="mt-1 text-xs text-slate-600">
-            Your logbook is empty. Everything stays on this computer. Two ways to get going:
+            Your logbook is empty. Everything stays on this computer and nothing is sent anywhere (see Privacy under Patients & Backup). Two ways to get going:
           </p>
           <div className="mt-4 rounded-md border border-slate-200 bg-white p-4">
             <p className="text-xs font-semibold text-slate-900">Choose your units</p>
