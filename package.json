@@ -83,6 +83,6 @@
       ]
     }
   },
-  "license": "UNLICENSED",
+  "license": "MIT",
   "desktopName": "glucompass.desktop"
 }
