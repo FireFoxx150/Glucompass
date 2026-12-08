@@ -1,5 +1,7 @@
 # Glucompass — Clinical Glucose & Insulin Monitor
 
+[![License: MIT](https://img.shields.io/github/license/FireFoxx150/Glucompass)](LICENSE)
+
 A local-first blood glucose and insulin diary for UK patients and clinicians: meter sync (Bluetooth, USB, serial), CSV import from mobile apps, NICE-aligned metrics (time in range, GMI, variability), and GP report export. Units are your choice: blood glucose in mmol/L or mg/dL, HbA1c in mmol/mol or %, weight in kg or lb, and dates and times follow your system's regional format.
 
 All data stays on your computer. Nothing is sent to a server: the desktop app refuses every network request that is not its own files, so it could not send your data out even if it tried. Turn on the **app lock** (Patients & Backup) to encrypt the stored data with a passphrase (AES-256-GCM); the app then asks for it at start and after 15 minutes idle. A forgotten passphrase cannot be recovered, so keep an encrypted backup (also AES-256-GCM, exported from the same place).
